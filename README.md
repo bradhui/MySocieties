@@ -1,0 +1,2 @@
+# MySocieties
+Software Engineering Coursework
