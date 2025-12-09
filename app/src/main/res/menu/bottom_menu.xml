@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:title="Home"
+        android:icon="@drawable/home_icon"
+        android:id="@+id/homePageFragment" />
+
+    <item
+        android:id="@+id/myEventsFragment"
+        android:title="MyEvents"
+        android:icon="@drawable/myevents_icon"/>
+
+    <item
+        android:id="@+id/mySocietiesFragment"
+        android:title="MySocieties"
+        android:icon="@drawable/mysocieties_icon"/>
+
+    <item
+        android:id="@+id/myChatsFragment"
+        android:title="MyChats"
+        android:icon="@drawable/mychats_icon"/>
+
+    <item
+        android:id="@+id/myProfileFragment"
+        android:title="MyProfile"
+        android:icon="@drawable/profile_icon"/>
+
+
+</menu>
