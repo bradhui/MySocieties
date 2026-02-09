@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1023427872065",
+    "project_id": "mysocieties-7406e",
+    "storage_bucket": "mysocieties-7406e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1023427872065:android:aad4220d0f2da51be74dc0",
+        "android_client_info": {
+          "package_name": "com.mysocieties.mysocieties"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAcYb4PoC2_X6LZwovWlY2d-hSrgrkMaMg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
