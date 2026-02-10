@@ -1,0 +1,10 @@
+package com.mysocieties.mysocieties
+
+data class Event (
+    val eventTitle: String,
+    val society: String,
+    val eventDate: String,
+    val eventLocation: String,
+    val eventInfo: String
+)
+

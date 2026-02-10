@@ -5,29 +5,11 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 
-// TODO: Rename parameter arguments, choose names that match
-// the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-private const val ARG_PARAM1 = "param1"
-private const val ARG_PARAM2 = "param2"
-
-/**
- * A simple [Fragment] subclass.
- * Use the [HomePageFragment.newInstance] factory method to
- * create an instance of this fragment.
- */
 class HomePageFragment : Fragment() {
-    // TODO: Rename and change types of parameters
-    private var param1: String? = null
-    private var param2: String? = null
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        arguments?.let {
-            param1 = it.getString(ARG_PARAM1)
-            param2 = it.getString(ARG_PARAM2)
-        }
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -37,23 +19,47 @@ class HomePageFragment : Fragment() {
         return inflater.inflate(R.layout.fragment_home_page, container, false)
     }
 
-    companion object {
-        /**
-         * Use this factory method to create a new instance of
-         * this fragment using the provided parameters.
-         *
-         * @param param1 Parameter 1.
-         * @param param2 Parameter 2.
-         * @return A new instance of fragment HomePageFragment.
-         */
-        // TODO: Rename and change types and number of parameters
-        @JvmStatic
-        fun newInstance(param1: String, param2: String) =
-            HomePageFragment().apply {
-                arguments = Bundle().apply {
-                    putString(ARG_PARAM1, param1)
-                    putString(ARG_PARAM2, param2)
-                }
-            }
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        val recyclerView = view.findViewById<RecyclerView>(R.id.eventsRecyclerView)
+        recyclerView.layoutManager = LinearLayoutManager(requireContext())
+
+        // ---------- Dummy Event Data ----------
+        val dummyEvents = List(10) {
+            Event(
+                eventTitle = "Event Title",
+                society = "Society Name",
+                eventDate = "When: TBD",
+                eventLocation = "Where: TBD",
+                eventInfo = "Event Info... (clickable)"
+            )
+        }
+
+        // ---------- Dummy Society Data ----------
+        val dummySocieties = List(10) {
+            Society(
+                societyName = "Society Name",
+                category = "Category",
+                members = "50",
+                description = "Description... (clickable)",
+                links = "SU Page\nInstagram"
+            )
+        }
+
+        // ---------- Set initial adapter (Events by default) ----------
+        recyclerView.adapter = EventsAdapter(dummyEvents)
+
+        // ---------- Buttons to switch lists ----------
+        val eventsButton = view.findViewById<Button>(R.id.events_button)
+        val societiesButton = view.findViewById<Button>(R.id.societies_button)
+
+        eventsButton.setOnClickListener {
+            recyclerView.adapter = EventsAdapter(dummyEvents)
+        }
+
+        societiesButton.setOnClickListener {
+            recyclerView.adapter = SocietyAdapter(dummySocieties)
+        }
     }
 }
