@@ -1,11 +1,13 @@
 package com.mysocieties.mysocieties
 
+import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.recyclerview.widget.RecyclerView
 
 // Adapter class for RecyclerView
@@ -22,7 +24,7 @@ class SocietyAdapter(private val societies: List<Society>) :
         val description: TextView = view.findViewById(R.id.society_description)
         val links: TextView = view.findViewById(R.id.society_links)
         val logo: ImageView = view.findViewById(R.id.society_logo)
-        val joinButton: Button = view.findViewById(R.id.button)
+        val join_leave_Button: Button = view.findViewById(R.id.button)
     }
 
     // Called when RecyclerView needs a new card view
@@ -42,14 +44,36 @@ class SocietyAdapter(private val societies: List<Society>) :
         holder.members.text = "Members: ${society.members}"
         holder.description.text = "Description: ${society.description}"
         holder.links.text = "Links: ${society.links}"
-
-        // Set placeholder logo (can replace with image loading library later)
         holder.logo.setImageResource(R.drawable.event_logo_placeholder)
 
-        // Optional: click listener for Join button
-        holder.joinButton.setOnClickListener {
-            println("Join clicked for ${society.societyName}")
+        if (society.isMember) {
+            holder.join_leave_Button.text = "Leave"
+            holder.join_leave_Button.setBackgroundColor(android.graphics.Color.parseColor("#FF0000"))
+        } else {
+            holder.join_leave_Button.text = "Join"
+            holder.join_leave_Button.setBackgroundColor(android.graphics.Color.parseColor("#0000FF"))
+
         }
+
+        holder.join_leave_Button.setOnClickListener {
+            if (society.isMember) {
+                println("Leave ${society.societyName}")
+            } else {
+                println("Join ${society.societyName}")
+            }
+        }
+
+        holder.description.setOnClickListener {
+            showPopup(it.context, "Description", society.description)
+        }
+    }
+    private fun showPopup(context: Context, title: String, fullText: String) {
+        val dialog = AlertDialog.Builder(context)
+            .setTitle(title)
+            .setMessage(fullText)
+            .setPositiveButton("Close", null)
+            .create()
+        dialog.show()
     }
 
     // Returns the total number of items in the list

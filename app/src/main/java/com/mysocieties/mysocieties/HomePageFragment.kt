@@ -43,7 +43,8 @@ class HomePageFragment : Fragment() {
                 category = "Category",
                 members = "50",
                 description = "Description... (clickable)",
-                links = "SU Page\nInstagram"
+                links = "SU Page\nInstagram",
+                isMember = false
             )
         }
 

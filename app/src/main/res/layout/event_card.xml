@@ -63,7 +63,12 @@
             android:fontFamily="sans-serif"
             android:text="Event Info... (clickable)"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/event_location" />
+            app:layout_constraintTop_toBottomOf="@id/event_location"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:clickable="true"
+            android:focusable="true"
+            />
 
         <ImageView
             android:id="@+id/society_logo"

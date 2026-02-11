@@ -5,5 +5,6 @@ data class Society(
     val category: String,
     val members: String,
     val description: String,
-    val links: String
+    val links: String,
+    val isMember: Boolean = false
 )

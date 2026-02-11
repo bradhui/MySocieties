@@ -1,11 +1,14 @@
 package com.mysocieties.mysocieties
 
+import androidx.appcompat.app.AlertDialog
+import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.compose.material3.AlertDialog
 import androidx.recyclerview.widget.RecyclerView
 
 // Adapter class for RecyclerView
@@ -55,7 +58,21 @@ class EventsAdapter(private val events: List<Event>) :
         holder.whosGoing.setOnClickListener {
             println("Who's Going clicked for ${event.eventTitle}")
         }
+
+        holder.info.setOnClickListener {
+            showPopup(it.context, "Event Info", event.eventInfo)
+        }
     }
+
+    private fun showPopup(context: Context, title: String, fullText: String) {
+        val dialog = AlertDialog.Builder(context)
+            .setTitle(title)
+            .setMessage(fullText)
+            .setPositiveButton("Close", null)
+            .create()
+        dialog.show()
+    }
+
 
     // Returns the total number of items in the list
     override fun getItemCount() = events.size
