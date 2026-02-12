@@ -29,9 +29,9 @@ class MySocietiesFragment : Fragment() {
         // ---------- Dummy Society Data ----------
         val dummySocieties = List(10) {
             Society(
-                societyName = "Society Name",
+                name = "Society Name",
                 category = "Category",
-                members = "50",
+                members = 50,
                 description = "Description... (clickable)",
                 links = "SU Page\nInstagram",
                 isMember = true

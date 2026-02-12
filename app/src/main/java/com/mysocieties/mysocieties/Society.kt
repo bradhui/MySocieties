@@ -1,10 +1,11 @@
 package com.mysocieties.mysocieties
 
 data class Society(
-    val societyName: String,
-    val category: String,
-    val members: String,
-    val description: String,
-    val links: String,
-    val isMember: Boolean = false
+    var societyId: String = "",        // Add this - the key (soc1, soc2, etc.)
+    var name: String = "",              // Changed from societyName
+    var category: String = "",
+    var members: Int = 0,
+    var description: String = "",
+    var links: String = "",
+    var isMember: Boolean = false
 )
