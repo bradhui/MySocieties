@@ -1,28 +1,12 @@
 package com.mysocieties.mysocieties
 
-import android.content.Intent
 import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.navigation.findNavController
-import androidx.navigation.ui.setupWithNavController
-import com.google.android.material.bottomnavigation.BottomNavigationView
-import com.mysocieties.mysocieties.ui.theme.MySocietiesTheme
 import androidx.appcompat.app.AppCompatActivity
 import androidx.navigation.fragment.NavHostFragment
-import com.google.android.material.floatingactionbutton.FloatingActionButton
+import androidx.navigation.ui.setupWithNavController
+import com.google.android.material.bottomnavigation.BottomNavigationView
 
 class MainActivity : AppCompatActivity() {
-
-    private lateinit var eventCreation: FloatingActionButton
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,13 +19,14 @@ class MainActivity : AppCompatActivity() {
         val bottomNavigationView = findViewById<BottomNavigationView>(R.id.bottomNavigationView)
         bottomNavigationView.setupWithNavController(navController)
 
-        eventCreation = findViewById(R.id.createEvent)
+        // Clear back stack when switching between bottom nav items
+        bottomNavigationView.setOnItemSelectedListener { item ->
+            // Pop everything off the back stack
+            navController.popBackStack(navController.graph.startDestinationId, false)
 
-        // Navigate to addEvent activity
-        eventCreation.setOnClickListener {
-            val intent = Intent(this, AddEvent::class.java)
-            startActivity(intent)
+            // Navigate to the selected destination
+            navController.navigate(item.itemId)
+            true
         }
-
     }
 }
