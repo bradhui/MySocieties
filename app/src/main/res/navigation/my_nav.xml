@@ -8,7 +8,11 @@
         android:id="@+id/homePageFragment"
         android:name="com.mysocieties.mysocieties.HomePageFragment"
         android:label="fragment_home_page"
-        tools:layout="@layout/fragment_home_page" />
+        tools:layout="@layout/fragment_home_page">
+        <action
+            android:id="@+id/action_homePageFragment_to_addEventFragment"
+            app:destination="@id/addEventFragment" />
+    </fragment>
     <fragment
         android:id="@+id/myEventsFragment"
         android:name="com.mysocieties.mysocieties.MyEventsFragment"
@@ -29,4 +33,9 @@
         android:name="com.mysocieties.mysocieties.MyProfileFragment"
         android:label="fragment_my_profile"
         tools:layout="@layout/fragment_my_profile" />
+    <fragment
+        android:id="@+id/addEventFragment"
+        android:name="com.mysocieties.mysocieties.AddEventFragment"
+        android:label="Add Event"
+        tools:layout="@layout/fragment_add_event" />
 </navigation>

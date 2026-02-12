@@ -1,21 +1,27 @@
 package com.mysocieties.mysocieties
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.floatingactionbutton.FloatingActionButton
+
+
 
 class HomePageFragment : Fragment() {
+
+    private lateinit var eventCreation: FloatingActionButton
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        // Inflate the layout for this fragment
         return inflater.inflate(R.layout.fragment_home_page, container, false)
     }
 
@@ -48,10 +54,8 @@ class HomePageFragment : Fragment() {
             )
         }
 
-        // ---------- Set initial adapter (Events by default) ----------
         recyclerView.adapter = EventsAdapter(dummyEvents)
 
-        // ---------- Buttons to switch lists ----------
         val eventsButton = view.findViewById<Button>(R.id.events_button)
         val societiesButton = view.findViewById<Button>(R.id.societies_button)
 
@@ -61,6 +65,13 @@ class HomePageFragment : Fragment() {
 
         societiesButton.setOnClickListener {
             recyclerView.adapter = SocietyAdapter(dummySocieties)
+        }
+
+        eventCreation = view.findViewById(R.id.createEvent)
+
+        // Navigate to AddEventFragment using Navigation Component
+        eventCreation.setOnClickListener {
+            findNavController().navigate(R.id.action_homePageFragment_to_addEventFragment)
         }
     }
 }
