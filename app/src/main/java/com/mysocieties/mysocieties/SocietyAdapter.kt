@@ -1,6 +1,7 @@
 package com.mysocieties.mysocieties
 
 import android.content.Context
+import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -9,6 +10,8 @@ import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.navigation.Navigation
 import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.database.FirebaseDatabase
 
@@ -19,12 +22,11 @@ class SocietyAdapter(private val societies: List<Society>) :
     // ViewHolder class holds references to the views in each society card
     class SocietyViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val name: TextView = view.findViewById(R.id.society_name)
-        val category: TextView = view.findViewById(R.id.society_catagory)
-        val members: TextView = view.findViewById(R.id.society_members)
+        val category: TextView = view.findViewById(R.id.society_category)
         val description: TextView = view.findViewById(R.id.society_description)
-        val links: TextView = view.findViewById(R.id.society_links)
         val logo: ImageView = view.findViewById(R.id.society_logo)
-        val join_leave_Button: Button = view.findViewById(R.id.button)
+        val join_leave_Button: Button = view.findViewById(R.id.button1)
+        val view_society_Button: Button = view.findViewById(R.id.button2)
     }
 
     // Called when RecyclerView needs a new card view
@@ -42,10 +44,9 @@ class SocietyAdapter(private val societies: List<Society>) :
         // Fill in all the TextViews with society data
         holder.name.text = society.name
         holder.category.text = "Category: ${society.category}"
-        holder.members.text = "Members: ${society.members}"
         holder.description.text = "Description: ${society.description}"
-        holder.links.text = "Links: ${society.links}"
         holder.logo.setImageResource(R.drawable.event_logo_placeholder)
+        holder.view_society_Button.text = "View Page"
 
         if (society.isMember) {
             holder.join_leave_Button.text = "Leave"
@@ -53,6 +54,10 @@ class SocietyAdapter(private val societies: List<Society>) :
         } else {
             holder.join_leave_Button.text = "Join"
             holder.join_leave_Button.setBackgroundColor(android.graphics.Color.parseColor("#0000FF"))
+        }
+
+        holder.description.setOnClickListener {
+            showPopup(context, "Description", society.description)
         }
 
         holder.join_leave_Button.setOnClickListener {
@@ -89,9 +94,23 @@ class SocietyAdapter(private val societies: List<Society>) :
             }
         }
 
-        holder.description.setOnClickListener {
-            showPopup(context, "Description", society.description)
+        holder.view_society_Button.setOnClickListener {
+            val bundle = Bundle().apply {
+                putString("name", society.name)
+                putString("description", society.description)
+                putString("category", society.category)
+                putInt("members", society.members)
+                putString("links", society.links)
+                putString("societyId", society.societyId)
+                putBoolean("isMember", society.isMember)
+            }
+
+            val navController = Navigation.findNavController(holder.itemView)
+            navController.navigate(R.id.societyPageFragment, bundle)
         }
+
+
+
     }
 
     private fun showPopup(context: Context, title: String, fullText: String) {
