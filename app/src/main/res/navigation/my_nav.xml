@@ -9,15 +9,16 @@
         android:name="com.mysocieties.mysocieties.HomePageFragment"
         android:label="fragment_home_page"
         tools:layout="@layout/fragment_home_page">
-        <action
-            android:id="@+id/action_homePageFragment_to_addEventFragment"
-            app:destination="@id/addEventFragment" />
     </fragment>
     <fragment
         android:id="@+id/myEventsFragment"
         android:name="com.mysocieties.mysocieties.MyEventsFragment"
-        android:label="fragment_my_events"
-        tools:layout="@layout/fragment_my_events" />
+        android:label="My Events"
+        tools:layout="@layout/fragment_my_events">
+        <action
+            android:id="@+id/action_myEventsFragment_to_addEventFragment"
+            app:destination="@id/addEventFragment" />
+    </fragment>
     <fragment
         android:id="@+id/mySocietiesFragment"
         android:name="com.mysocieties.mysocieties.MySocietiesFragment"

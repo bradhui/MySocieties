@@ -29,7 +29,6 @@ class SocietyAdapter(private val societies: List<Society>) :
         val view_society_Button: Button = view.findViewById(R.id.button2)
     }
 
-    // Called when RecyclerView needs a new card view
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SocietyViewHolder {
         val view = LayoutInflater.from(parent.context)
             .inflate(R.layout.society_card, parent, false)

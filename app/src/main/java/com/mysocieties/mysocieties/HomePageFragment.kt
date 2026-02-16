@@ -18,7 +18,6 @@ import com.google.firebase.database.ValueEventListener
 
 class HomePageFragment : Fragment() {
 
-    private lateinit var eventCreation: FloatingActionButton
     private lateinit var recyclerView: RecyclerView
     private val currentUserId = "student1" // Replace with actual logged-in user ID
 
@@ -47,12 +46,6 @@ class HomePageFragment : Fragment() {
 
         societiesButton.setOnClickListener {
             loadSocieties()
-        }
-
-        eventCreation = view.findViewById(R.id.createEvent)
-
-        eventCreation.setOnClickListener {
-            findNavController().navigate(R.id.action_homePageFragment_to_addEventFragment)
         }
     }
 
