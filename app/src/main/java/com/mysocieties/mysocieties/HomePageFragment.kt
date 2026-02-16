@@ -18,8 +18,9 @@ import com.google.firebase.database.ValueEventListener
 
 class HomePageFragment : Fragment() {
 
+    private lateinit var eventCreation: FloatingActionButton
     private lateinit var recyclerView: RecyclerView
-    private val currentUserId = "student2" // TODO: Replace with actual logged-in user ID
+    private val currentUserId = "student1" // Replace with actual logged-in user ID
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -47,115 +48,167 @@ class HomePageFragment : Fragment() {
         societiesButton.setOnClickListener {
             loadSocieties()
         }
+
+        eventCreation = view.findViewById(R.id.createEvent)
+
+        eventCreation.setOnClickListener {
+            findNavController().navigate(R.id.action_homePageFragment_to_addEventFragment)
+        }
     }
 
     private fun loadSocieties() {
         val database = FirebaseDatabase.getInstance().reference
+        val societies = mutableListOf<Society>()
 
-        database.child("societies").addListenerForSingleValueEvent(object : ValueEventListener {
-            override fun onDataChange(snapshot: DataSnapshot) {
-                val societies = mutableListOf<Society>()
+        // 1) Load all memberships of the current user
+        database.child("socMemberships")
+            .addListenerForSingleValueEvent(object : ValueEventListener {
+                override fun onDataChange(membershipSnapshot: DataSnapshot) {
 
-                for (societySnapshot in snapshot.children) {
-                    val societyId = societySnapshot.key ?: continue
-                    val society = societySnapshot.getValue(Society::class.java)
+                    val joinedSocieties = mutableSetOf<String>()
 
-                    if (society != null) {
-                        society.societyId = societyId
+                    // Builds a list of societyIds the user has joined
+                    for (societyNode in membershipSnapshot.children) {
+                        val societyId = societyNode.key ?: continue
 
-                        checkMembership(societyId, society) { isMember ->
-                            society.isMember = isMember
-                            societies.add(society)
-
-                            if (societies.size == snapshot.childrenCount.toInt()) {
-                                recyclerView.adapter = SocietyAdapter(societies)
-                            }
+                        if (societyNode.hasChild(currentUserId)) {
+                            joinedSocieties.add(societyId)
                         }
                     }
-                }
 
-                if (snapshot.childrenCount == 0L) {
-                    Toast.makeText(requireContext(), "No societies found", Toast.LENGTH_SHORT).show()
-                }
-            }
+                    // Load all societies
+                    database.child("societies")
+                        .addListenerForSingleValueEvent(object : ValueEventListener {
+                            override fun onDataChange(societySnapshot: DataSnapshot) {
 
-            override fun onCancelled(error: DatabaseError) {
-                Toast.makeText(requireContext(), "Error loading societies: ${error.message}", Toast.LENGTH_SHORT).show()
-            }
-        })
-    }
+                                for (societyNode in societySnapshot.children) {
+                                    val societyId = societyNode.key ?: continue
+                                    val society =
+                                        societyNode.getValue(Society::class.java) ?: continue
 
-    private fun checkMembership(societyId: String, society: Society, callback: (Boolean) -> Unit) {
-        val database = FirebaseDatabase.getInstance().reference
+                                    society.societyId = societyId
 
-        database.child("socMemberships").child(societyId).child(currentUserId)
-            .addListenerForSingleValueEvent(object : ValueEventListener {
-                override fun onDataChange(snapshot: DataSnapshot) {
-                    callback(snapshot.exists())
+                                    //  Only include societies not in joinedSocieties
+                                    if (!joinedSocieties.contains(societyId)) {
+                                        society.isMember = false
+                                        societies.add(society)
+                                    }
+                                }
+
+                                // Update RecyclerView once
+                                recyclerView.adapter = SocietyAdapter(societies)
+
+                                if (societies.isEmpty()) {
+                                    Toast.makeText(
+                                        requireContext(),
+                                        "No new societies found",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            }
+
+                            override fun onCancelled(error: DatabaseError) {
+                                Toast.makeText(
+                                    requireContext(),
+                                    "Error loading societies: ${error.message}",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                        })
                 }
 
                 override fun onCancelled(error: DatabaseError) {
-                    callback(false)
+                    Toast.makeText(
+                        requireContext(),
+                        "Error loading memberships: ${error.message}",
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             })
     }
+
 
     private fun loadEvents() {
         val database = FirebaseDatabase.getInstance().reference
         val events = mutableListOf<Event>()
 
-        database.child("events").addListenerForSingleValueEvent(object : ValueEventListener {
-            override fun onDataChange(snapshot: DataSnapshot) {
-                for (societySnapshot in snapshot.children) {
-                    val societyId = societySnapshot.key ?: continue
+        // Load all societies once and build a map: societyId -> societyName
+        database.child("societies").addListenerForSingleValueEvent(object : ValueEventListener {
+            override fun onDataChange(societySnapshot: DataSnapshot) {
 
-                    for (eventSnapshot in societySnapshot.children) {
-                        val eventId = eventSnapshot.key ?: continue
+                val societyMap = mutableMapOf<String, String>()
 
-                        val title = eventSnapshot.child("title").getValue(String::class.java) ?: ""
-                        val eventInfo = eventSnapshot.child("eventinfo").getValue(String::class.java) ?: ""
-                        val location = eventSnapshot.child("location").getValue(String::class.java) ?: ""
-                        val date = eventSnapshot.child("date").getValue(String::class.java) ?: ""
-                        val time = eventSnapshot.child("time").getValue(String::class.java) ?: ""
+                for (soc in societySnapshot.children) {
+                    val id = soc.key ?: continue
+                    val name = soc.child("name").getValue(String::class.java) ?: "Unknown Society"
+                    societyMap[id] = name
+                }
 
-                        getSocietyName(societyId) { societyName ->
-                            val event = Event(
-                                eventTitle = title,
-                                society = societyName,
-                                eventDate = "When: $date at $time",
-                                eventLocation = "Where: $location",
-                                eventInfo = eventInfo
-                            )
-                            events.add(event)
+                //load all events
+                database.child("events")
+                    .addListenerForSingleValueEvent(object : ValueEventListener {
+                        override fun onDataChange(eventSnapshot: DataSnapshot) {
+
+                            for (societyNode in eventSnapshot.children) {
+                                val societyId = societyNode.key ?: continue
+                                val societyName = societyMap[societyId] ?: "Unknown Society"
+
+                                for (eventNode in societyNode.children) {
+
+                                    val title =
+                                        eventNode.child("title").getValue(String::class.java) ?: ""
+                                    val eventInfo =
+                                        eventNode.child("eventinfo").getValue(String::class.java)
+                                            ?: ""
+                                    val location =
+                                        eventNode.child("location").getValue(String::class.java)
+                                            ?: ""
+                                    val date =
+                                        eventNode.child("date").getValue(String::class.java) ?: ""
+                                    val time =
+                                        eventNode.child("time").getValue(String::class.java) ?: ""
+
+                                    val event = Event(
+                                        eventTitle = title,
+                                        society = societyName,
+                                        eventDate = "When: $date at $time",
+                                        eventLocation = "Where: $location",
+                                        eventInfo = eventInfo
+                                    )
+
+                                    events.add(event)
+                                }
+                            }
+
+                            // Update RecyclerView once
                             recyclerView.adapter = EventsAdapter(events)
-                        }
-                    }
-                }
 
-                if (snapshot.childrenCount == 0L) {
-                    Toast.makeText(requireContext(), "No events found", Toast.LENGTH_SHORT).show()
-                }
+                            if (events.isEmpty()) {
+                                Toast.makeText(
+                                    requireContext(),
+                                    "No events found",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                        }
+
+                        override fun onCancelled(error: DatabaseError) {
+                            Toast.makeText(
+                                requireContext(),
+                                "Error loading events: ${error.message}",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    })
             }
 
             override fun onCancelled(error: DatabaseError) {
-                Toast.makeText(requireContext(), "Error loading events: ${error.message}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    requireContext(),
+                    "Error loading societies: ${error.message}",
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         })
-    }
-
-    private fun getSocietyName(societyId: String, callback: (String) -> Unit) {
-        val database = FirebaseDatabase.getInstance().reference
-
-        database.child("societies").child(societyId).child("name")
-            .addListenerForSingleValueEvent(object : ValueEventListener {
-                override fun onDataChange(snapshot: DataSnapshot) {
-                    val name = snapshot.getValue(String::class.java) ?: "Unknown Society"
-                    callback(name)
-                }
-
-                override fun onCancelled(error: DatabaseError) {
-                    callback("Unknown Society")
-                }
-            })
     }
 }
