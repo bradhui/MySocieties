@@ -11,13 +11,10 @@ import android.widget.TextView
 import androidx.compose.material3.AlertDialog
 import androidx.recyclerview.widget.RecyclerView
 
-// Adapter class for RecyclerView
-// It takes a list of Event objects and binds CardViews for each
+
 class EventsAdapter(private val events: List<Event>) :
     RecyclerView.Adapter<EventsAdapter.EventViewHolder>() {
 
-    // ViewHolder class holds references to the views in each card
-    // RecyclerView reuses these views for performance
     class EventViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val title: TextView = view.findViewById(R.id.event_title)
         val society: TextView = view.findViewById(R.id.society_name)
@@ -47,10 +44,9 @@ class EventsAdapter(private val events: List<Event>) :
         holder.location.text = event.eventLocation
         holder.info.text = event.eventInfo
 
-        // Set placeholder logo (can replace with image loading library later)
+        // Set placeholder logo
         holder.logo.setImageResource(R.drawable.event_logo_placeholder)
 
-        // Optional: click listeners for buttons (currently just logging)
         holder.showInterest.setOnClickListener {
             println("Show Interest clicked for ${event.eventTitle}")
         }
