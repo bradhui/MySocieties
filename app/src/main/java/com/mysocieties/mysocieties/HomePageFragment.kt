@@ -18,7 +18,6 @@ import com.google.firebase.database.ValueEventListener
 
 class HomePageFragment : Fragment() {
 
-    private lateinit var eventCreation: FloatingActionButton
     private lateinit var recyclerView: RecyclerView
     private val currentUserId = "student2" // TODO: Replace with actual logged-in user ID
 
@@ -35,13 +34,8 @@ class HomePageFragment : Fragment() {
         recyclerView = view.findViewById(R.id.eventsRecyclerView)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
 
-        eventCreation = view.findViewById(R.id.createEvent)
-
         val eventsButton = view.findViewById<Button>(R.id.events_button)
         val societiesButton = view.findViewById<Button>(R.id.societies_button)
-
-        // Check if user is committee member and show/hide FAB accordingly
-        checkIfCommitteeMember()
 
         // Load events by default
         loadEvents()
@@ -53,41 +47,6 @@ class HomePageFragment : Fragment() {
         societiesButton.setOnClickListener {
             loadSocieties()
         }
-
-        eventCreation.setOnClickListener {
-            findNavController().navigate(R.id.action_homePageFragment_to_addEventFragment)
-        }
-    }
-
-    private fun checkIfCommitteeMember() {
-        val database = FirebaseDatabase.getInstance().reference
-
-        database.child("socMemberships").addListenerForSingleValueEvent(object : ValueEventListener {
-            override fun onDataChange(snapshot: DataSnapshot) {
-                var isCommittee = false
-
-                // Check all societies to see if user has committee role in any
-                for (societySnapshot in snapshot.children) {
-                    val role = societySnapshot.child(currentUserId).child("role").getValue(String::class.java)
-                    if (role == "committee") {
-                        isCommittee = true
-                        break // Found at least one, no need to continue
-                    }
-                }
-
-                // Show or hide the FAB based on committee status
-                if (isCommittee) {
-                    eventCreation.visibility = View.VISIBLE
-                } else {
-                    eventCreation.visibility = View.GONE
-                }
-            }
-
-            override fun onCancelled(error: DatabaseError) {
-                // Hide button on error (safe default)
-                eventCreation.visibility = View.GONE
-            }
-        })
     }
 
     private fun loadSocieties() {
