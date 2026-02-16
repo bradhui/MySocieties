@@ -20,7 +20,7 @@ class HomePageFragment : Fragment() {
 
     private lateinit var eventCreation: FloatingActionButton
     private lateinit var recyclerView: RecyclerView
-    private val currentUserId = "student1" // Replace with actual logged-in user ID
+    private val currentUserId = "student2" // TODO: Replace with actual logged-in user ID
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -35,8 +35,13 @@ class HomePageFragment : Fragment() {
         recyclerView = view.findViewById(R.id.eventsRecyclerView)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
 
+        eventCreation = view.findViewById(R.id.createEvent)
+
         val eventsButton = view.findViewById<Button>(R.id.events_button)
         val societiesButton = view.findViewById<Button>(R.id.societies_button)
+
+        // Check if user is committee member and show/hide FAB accordingly
+        checkIfCommitteeMember()
 
         // Load events by default
         loadEvents()
@@ -49,17 +54,45 @@ class HomePageFragment : Fragment() {
             loadSocieties()
         }
 
-        eventCreation = view.findViewById(R.id.createEvent)
-
         eventCreation.setOnClickListener {
             findNavController().navigate(R.id.action_homePageFragment_to_addEventFragment)
         }
     }
 
+    private fun checkIfCommitteeMember() {
+        val database = FirebaseDatabase.getInstance().reference
+
+        database.child("socMemberships").addListenerForSingleValueEvent(object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                var isCommittee = false
+
+                // Check all societies to see if user has committee role in any
+                for (societySnapshot in snapshot.children) {
+                    val role = societySnapshot.child(currentUserId).child("role").getValue(String::class.java)
+                    if (role == "committee") {
+                        isCommittee = true
+                        break // Found at least one, no need to continue
+                    }
+                }
+
+                // Show or hide the FAB based on committee status
+                if (isCommittee) {
+                    eventCreation.visibility = View.VISIBLE
+                } else {
+                    eventCreation.visibility = View.GONE
+                }
+            }
+
+            override fun onCancelled(error: DatabaseError) {
+                // Hide button on error (safe default)
+                eventCreation.visibility = View.GONE
+            }
+        })
+    }
+
     private fun loadSocieties() {
         val database = FirebaseDatabase.getInstance().reference
 
-        // First, get all societies
         database.child("societies").addListenerForSingleValueEvent(object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
                 val societies = mutableListOf<Society>()
@@ -71,12 +104,10 @@ class HomePageFragment : Fragment() {
                     if (society != null) {
                         society.societyId = societyId
 
-                        // Check if current user is a member
                         checkMembership(societyId, society) { isMember ->
                             society.isMember = isMember
                             societies.add(society)
 
-                            // Update adapter when all societies are loaded
                             if (societies.size == snapshot.childrenCount.toInt()) {
                                 recyclerView.adapter = SocietyAdapter(societies)
                             }
@@ -114,7 +145,6 @@ class HomePageFragment : Fragment() {
         val database = FirebaseDatabase.getInstance().reference
         val events = mutableListOf<Event>()
 
-        // Get all events organized by society
         database.child("events").addListenerForSingleValueEvent(object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
                 for (societySnapshot in snapshot.children) {
@@ -129,7 +159,6 @@ class HomePageFragment : Fragment() {
                         val date = eventSnapshot.child("date").getValue(String::class.java) ?: ""
                         val time = eventSnapshot.child("time").getValue(String::class.java) ?: ""
 
-                        // Get society name
                         getSocietyName(societyId) { societyName ->
                             val event = Event(
                                 eventTitle = title,
