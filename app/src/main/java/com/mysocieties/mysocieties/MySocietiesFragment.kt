@@ -1,11 +1,15 @@
 package com.mysocieties.mysocieties
 
+import android.app.AlertDialog
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.SearchView
+import android.widget.Spinner
 import android.widget.Toast
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -20,6 +24,8 @@ class MySocietiesFragment : Fragment() {
 
     private lateinit var eventCreation: FloatingActionButton
     private lateinit var recyclerView: RecyclerView
+    private val loadedSocieties = mutableListOf<Society>()
+
     private val currentUserId = "student1" // Replace with actual logged-in user ID
 
     override fun onCreateView(
@@ -31,10 +37,51 @@ class MySocietiesFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
         recyclerView = view.findViewById(R.id.mySocietiesRecyclerView)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
         loadSocieties()
+        val filterButton = view.findViewById<Button>(R.id.filter_button)
+
+        filterButton.setOnClickListener {
+            if (loadedSocieties.isNotEmpty()) {
+                showSocietyFilterPopup()
+            } else {
+                Toast.makeText(requireContext(), "No societies to filter", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        val searchView = view.findViewById<SearchView>(R.id.searchView)
+
+        searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+            override fun onQueryTextSubmit(query: String?): Boolean = false
+
+            override fun onQueryTextChange(newText: String?): Boolean {
+                val query = newText?.trim()?.lowercase() ?: ""
+                searchMySocieties(query)
+                return true
+            }
+        })
+    }
+
+    private fun matchesQuery(text: String, query: String): Boolean {
+        val t = text.lowercase()
+        val q = query.lowercase()
+
+        return t.startsWith(q) || t.contains(q)
+    }
+
+    private fun searchMySocieties(query: String) {
+        if (query.isEmpty()) {
+            recyclerView.adapter = SocietyAdapter(loadedSocieties)
+            return
+        }
+
+        val filtered = loadedSocieties.filter { soc ->
+            matchesQuery(soc.name, query) ||
+                    matchesQuery(soc.category, query)
+        }
+
+        recyclerView.adapter = SocietyAdapter(filtered)
     }
 
     private fun loadSocieties() {
@@ -77,7 +124,12 @@ class MySocietiesFragment : Fragment() {
                                 }
 
                                 // Update RecyclerView once
+                                // Update loadedSocieties
+                                loadedSocieties.clear()
+                                loadedSocieties.addAll(societies)
+                                // Update RecyclerView
                                 recyclerView.adapter = SocietyAdapter(societies)
+
 
                                 if (societies.isEmpty()) {
                                     Toast.makeText(
@@ -108,5 +160,47 @@ class MySocietiesFragment : Fragment() {
             })
     }
 
+    private fun showSocietyFilterPopup() {
+        val popupView = layoutInflater.inflate(R.layout.popup_event_filter, null)
 
+        val categorySpinner = popupView.findViewById<Spinner>(R.id.categorySpinner)
+        val societySpinner = popupView.findViewById<Spinner>(R.id.societySpinner)
+
+        val categories = loadedSocieties.map { it.category }.distinct().sorted()
+        val names = loadedSocieties.map { it.name }.distinct().sorted()
+
+        categorySpinner.adapter = ArrayAdapter(
+            requireContext(),
+            android.R.layout.simple_spinner_dropdown_item,
+            listOf("Any") + categories
+        )
+
+        societySpinner.adapter = ArrayAdapter(
+            requireContext(),
+            android.R.layout.simple_spinner_dropdown_item,
+            listOf("Any") + names
+        )
+
+        AlertDialog.Builder(requireContext())
+            .setTitle("Filter My Societies")
+            .setView(popupView)
+            .setPositiveButton("Apply") { _, _ ->
+                val selectedCategory = categorySpinner.selectedItem.toString()
+                val selectedName = societySpinner.selectedItem.toString()
+
+                var filtered = loadedSocieties.toList()
+
+                if (selectedCategory != "Any") {
+                    filtered = filtered.filter { it.category == selectedCategory }
+                }
+
+                if (selectedName != "Any") {
+                    filtered = filtered.filter { it.name == selectedName }
+                }
+
+                recyclerView.adapter = SocietyAdapter(filtered)
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
 }

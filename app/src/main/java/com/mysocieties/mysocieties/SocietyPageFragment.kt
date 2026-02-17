@@ -1,5 +1,7 @@
 package com.mysocieties.mysocieties
 
+import android.app.AlertDialog
+import android.content.Context
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
@@ -16,6 +18,15 @@ import com.google.firebase.database.ValueEventListener
 
 class SocietyPageFragment : Fragment(R.layout.fragment_society_page) {
 
+    private fun showPopup(context: Context, title: String, fullText: String) {
+        val dialog = AlertDialog.Builder(context)
+            .setTitle(title)
+            .setMessage(fullText)
+            .setPositiveButton("Close", null)
+            .create()
+        dialog.show()
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
@@ -29,6 +40,10 @@ class SocietyPageFragment : Fragment(R.layout.fragment_society_page) {
         // Fill UI
         view.findViewById<TextView>(R.id.societyName).text = name
         view.findViewById<TextView>(R.id.societyDescription).text = description
+        val descriptionText = view.findViewById<TextView>(R.id.societyDescription)
+        descriptionText.setOnClickListener {
+            showPopup(requireContext(), "Description", description)
+        }
         view.findViewById<TextView>(R.id.societyMembers).text = "$members members"
         view.findViewById<TextView>(R.id.societyLinks).text = links
 
