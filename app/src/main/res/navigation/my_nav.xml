@@ -9,12 +9,15 @@
         android:name="com.mysocieties.mysocieties.HomePageFragment"
         android:label="fragment_home_page"
         tools:layout="@layout/fragment_home_page">
+        <action
+            android:id="@+id/action_homePageFragment_to_addEventFragment"
+            app:destination="@id/addEventFragment" />
     </fragment>
     <fragment
         android:id="@+id/myEventsFragment"
         android:name="com.mysocieties.mysocieties.MyEventsFragment"
-        android:label="My Events"
-        tools:layout="@layout/fragment_my_events">
+        android:label="fragment_my_events"
+        tools:layout="@layout/fragment_my_events" >
         <action
             android:id="@+id/action_myEventsFragment_to_addEventFragment"
             app:destination="@id/addEventFragment" />
@@ -37,7 +40,17 @@
         android:id="@+id/myProfileFragment"
         android:name="com.mysocieties.mysocieties.MyProfileFragment"
         android:label="fragment_my_profile"
-        tools:layout="@layout/fragment_my_profile" />
+        tools:layout="@layout/fragment_my_profile" >
+        <action
+            android:id="@+id/action_myProfileFragment_to_editProfileFragment"
+            app:destination="@id/editProfileFragment" />
+        <action
+            android:id="@+id/action_myProfileFragment_to_settingsFragment"
+            app:destination="@id/settingsFragment" />
+        <action
+            android:id="@+id/action_myProfileFragment_to_helpFragment"
+            app:destination="@id/helpFragment" />
+    </fragment>
     <fragment
         android:id="@+id/addEventFragment"
         android:name="com.mysocieties.mysocieties.AddEventFragment"
@@ -58,6 +71,21 @@
 
 
     </fragment>
+    <fragment
+        android:id="@+id/editProfileFragment"
+        android:name="com.mysocieties.mysocieties.EditProfileFragment"
+        android:label="fragment_edit_profile"
+        tools:layout="@layout/fragment_edit_profile" />
+    <fragment
+        android:id="@+id/helpFragment"
+        android:name="com.mysocieties.mysocieties.HelpFragment"
+        android:label="fragment_help"
+        tools:layout="@layout/fragment_help" />
+    <fragment
+        android:id="@+id/settingsFragment"
+        android:name="com.mysocieties.mysocieties.SettingsFragment"
+        android:label="fragment_settings"
+        tools:layout="@layout/fragment_settings" />
     <fragment
         android:id="@+id/chatFragment"
         android:name="com.mysocieties.mysocieties.ChatFragment"
