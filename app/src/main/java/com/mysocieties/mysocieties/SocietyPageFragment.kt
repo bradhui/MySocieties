@@ -70,7 +70,5 @@ class SocietyPageFragment : Fragment(R.layout.fragment_society_page) {
             findNavController().navigateUp()
         }
     }
-
-
 }
 
