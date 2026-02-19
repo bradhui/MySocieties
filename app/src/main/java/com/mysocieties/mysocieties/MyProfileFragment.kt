@@ -1,59 +1,45 @@
 package com.mysocieties.mysocieties
 
 import android.os.Bundle
-import androidx.fragment.app.Fragment
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
+import android.widget.Button
+import android.widget.TextView
+import android.widget.Toast
+import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
+import com.google.firebase.database.FirebaseDatabase
 
-// TODO: Rename parameter arguments, choose names that match
-// the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-private const val ARG_PARAM1 = "param1"
-private const val ARG_PARAM2 = "param2"
+class MyProfileFragment : Fragment(R.layout.fragment_my_profile) {
 
-/**
- * A simple [Fragment] subclass.
- * Use the [MyProfileFragment.newInstance] factory method to
- * create an instance of this fragment.
- */
-class MyProfileFragment : Fragment() {
-    // TODO: Rename and change types of parameters
-    private var param1: String? = null
-    private var param2: String? = null
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        arguments?.let {
-            param1 = it.getString(ARG_PARAM1)
-            param2 = it.getString(ARG_PARAM2)
-        }
-    }
+        super.onViewCreated(view, savedInstanceState)
 
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_my_profile, container, false)
-    }
+        val nameTextView = view.findViewById<TextView>(R.id.profileNameText)
 
-    companion object {
-        /**
-         * Use this factory method to create a new instance of
-         * this fragment using the provided parameters.
-         *
-         * @param param1 Parameter 1.
-         * @param param2 Parameter 2.
-         * @return A new instance of fragment MyProfileFragment.
-         */
-        // TODO: Rename and change types and number of parameters
-        @JvmStatic
-        fun newInstance(param1: String, param2: String) =
-            MyProfileFragment().apply {
-                arguments = Bundle().apply {
-                    putString(ARG_PARAM1, param1)
-                    putString(ARG_PARAM2, param2)
-                }
+        val database = FirebaseDatabase.getInstance().reference
+        val currentUserId = "student1" // TODO: replace with real logged-in user id
+
+        database.child("students").child(currentUserId).child("name")
+            .get()
+            .addOnSuccessListener { snapshot ->
+                if (!isAdded) return@addOnSuccessListener
+                val name = snapshot.getValue(String::class.java) ?: "Unknown User"
+                nameTextView.text = name
             }
+            .addOnFailureListener { e ->
+                if (!isAdded) return@addOnFailureListener
+                Toast.makeText(requireContext(), "Failed to load name: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
+
+        view.findViewById<Button>(R.id.editProfile).setOnClickListener {
+            findNavController().navigate(R.id.action_myProfileFragment_to_editProfileFragment)
+        }
+        view.findViewById<Button>(R.id.settingsButton).setOnClickListener {
+            findNavController().navigate(R.id.action_myProfileFragment_to_settingsFragment)
+        }
+        view.findViewById<Button>(R.id.helpButton).setOnClickListener {
+            findNavController().navigate(R.id.action_myProfileFragment_to_helpFragment)
+        }
     }
 }
