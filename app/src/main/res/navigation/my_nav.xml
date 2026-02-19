@@ -17,7 +17,11 @@
         android:id="@+id/myEventsFragment"
         android:name="com.mysocieties.mysocieties.MyEventsFragment"
         android:label="fragment_my_events"
-        tools:layout="@layout/fragment_my_events" />
+        tools:layout="@layout/fragment_my_events" >
+        <action
+            android:id="@+id/action_myEventsFragment_to_addEventFragment"
+            app:destination="@id/addEventFragment" />
+    </fragment>
     <fragment
         android:id="@+id/mySocietiesFragment"
         android:name="com.mysocieties.mysocieties.MySocietiesFragment"
@@ -27,7 +31,11 @@
         android:id="@+id/myChatsFragment"
         android:name="com.mysocieties.mysocieties.MyChatsFragment"
         android:label="fragment_my_chats"
-        tools:layout="@layout/fragment_my_chats" />
+        tools:layout="@layout/fragment_my_chats" >
+        <action
+            android:id="@+id/action_myChatsFragment_to_chatFragment"
+            app:destination="@id/chatFragment" />
+    </fragment>
     <fragment
         android:id="@+id/myProfileFragment"
         android:name="com.mysocieties.mysocieties.MyProfileFragment"
@@ -78,6 +86,10 @@
         android:name="com.mysocieties.mysocieties.SettingsFragment"
         android:label="fragment_settings"
         tools:layout="@layout/fragment_settings" />
+    <fragment
+        android:id="@+id/chatFragment"
+        android:name="com.mysocieties.mysocieties.ChatFragment"
+        android:label="ChatFragment" />
 
 
 </navigation>
