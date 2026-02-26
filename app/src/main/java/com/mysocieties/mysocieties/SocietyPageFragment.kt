@@ -37,7 +37,7 @@ class SocietyPageFragment : Fragment(R.layout.fragment_society_page) {
         val societyId = arguments?.getString("societyId") ?: ""
         var isMember = arguments?.getBoolean("isMember") ?: false
 
-        // Fill UI
+        // FILL UI
         view.findViewById<TextView>(R.id.societyName).text = name
         view.findViewById<TextView>(R.id.societyDescription).text = description
         val descriptionText = view.findViewById<TextView>(R.id.societyDescription)
@@ -47,9 +47,7 @@ class SocietyPageFragment : Fragment(R.layout.fragment_society_page) {
         view.findViewById<TextView>(R.id.societyMembers).text = "$members members"
         view.findViewById<TextView>(R.id.societyLinks).text = links
 
-        // ---------------------------------------------------------
-        // ⭐ LOAD EVENTS FOR THIS SOCIETY
-        // ---------------------------------------------------------
+        // LOAD EVENTS FOR THIS SOCIETY
         val eventsRecycler = view.findViewById<RecyclerView>(R.id.societyEventsRecyclerView)
         eventsRecycler.layoutManager = LinearLayoutManager(requireContext())
 
@@ -86,7 +84,6 @@ class SocietyPageFragment : Fragment(R.layout.fragment_society_page) {
                     Toast.makeText(requireContext(), "Error loading events: ${error.message}", Toast.LENGTH_SHORT).show()
                 }
             })
-        // ---------------------------------------------------------
 
         // JOIN/LEAVE BUTTON LOGIC
         val joinLeaveButton = view.findViewById<Button>(R.id.joinLeaveButton)
