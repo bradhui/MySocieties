@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/cardView"
+    android:layout_width="match_parent"
+    android:layout_height="200dp"
+    android:layout_margin="8dp"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="8dp">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <!-- IMAGE ON THE RIGHT, FIXED SIZE -->
+        <ImageView
+            android:id="@+id/society_logo"
+            android:layout_width="120dp"
+            android:layout_height="120dp"
+            android:layout_margin="8dp"
+            android:scaleType="centerCrop"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:srcCompat="@drawable/event_logo_placeholder" />
+
+        <!-- NAME (LEFT SIDE, NEVER UNDER IMAGE) -->
+        <TextView
+            android:id="@+id/society_name"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            android:text="Society Name"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/society_logo"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <!-- CATEGORY -->
+        <TextView
+            android:id="@+id/society_category"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            android:text="Category:"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/society_logo"
+            app:layout_constraintTop_toBottomOf="@id/society_name" />
+
+        <!-- DESCRIPTION -->
+        <TextView
+            android:id="@+id/society_description"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            android:text="Description..."
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:clickable="true"
+            android:focusable="true"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/society_logo"
+            app:layout_constraintTop_toBottomOf="@id/society_category" />
+
+        <TextView
+            android:id="@+id/society_description_hint"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="Tap description to read more"
+            android:textSize="12sp"
+            android:textColor="#888888"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="2dp"
+            app:layout_constraintStart_toStartOf="@id/society_description"
+            app:layout_constraintTop_toBottomOf="@id/society_description"
+            app:layout_constraintEnd_toStartOf="@id/society_logo" />
+
+        <!-- BUTTON 1 (RIGHT) -->
+        <Button
+            android:id="@+id/button1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Join/Leave"
+            android:layout_marginEnd="8dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+        <!-- BUTTON 2 (LEFT OF BUTTON 1) -->
+        <Button
+            android:id="@+id/groupchatButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="View"
+            android:layout_marginEnd="8dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/button1" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.cardview.widget.CardView>
