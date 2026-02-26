@@ -130,7 +130,7 @@ class HomePageFragment : Fragment() {
                                 loadedSocieties.clear()
                                 loadedSocieties.addAll(societies)
 
-                                recyclerView.adapter = SocietyAdapter(societies)
+                                recyclerView.adapter = SocietyAdapter(societies){loadSocieties()}
 
                                 if (societies.isEmpty()) {
                                     Toast.makeText(
@@ -289,7 +289,7 @@ class HomePageFragment : Fragment() {
                     filtered = filtered.filter { it.name == selectedName }
                 }
 
-                recyclerView.adapter = SocietyAdapter(filtered)
+                recyclerView.adapter = SocietyAdapter(filtered){{loadSocieties()}}
             }
             .setNegativeButton("Cancel", null)
             .show()
