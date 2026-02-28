@@ -37,7 +37,7 @@ class SocietyPageFragment : Fragment(R.layout.fragment_society_page) {
         val societyId = arguments?.getString("societyId") ?: ""
         var isMember = arguments?.getBoolean("isMember") ?: false
 
-        // FILL UI
+        // Fill UI
         view.findViewById<TextView>(R.id.societyName).text = name
         view.findViewById<TextView>(R.id.societyDescription).text = description
         val descriptionText = view.findViewById<TextView>(R.id.societyDescription)
@@ -47,7 +47,11 @@ class SocietyPageFragment : Fragment(R.layout.fragment_society_page) {
         view.findViewById<TextView>(R.id.societyMembers).text = "$members members"
         view.findViewById<TextView>(R.id.societyLinks).text = links
 
-        // LOAD EVENTS FOR THIS SOCIETY
+        view.findViewById<TextView>(R.id.societyLinks).text = links
+
+        // ---------------------------------------------------------
+        // ⭐ LOAD EVENTS FOR THIS SOCIETY
+        // ---------------------------------------------------------
         val eventsRecycler = view.findViewById<RecyclerView>(R.id.societyEventsRecyclerView)
         eventsRecycler.layoutManager = LinearLayoutManager(requireContext())
 
@@ -84,6 +88,7 @@ class SocietyPageFragment : Fragment(R.layout.fragment_society_page) {
                     Toast.makeText(requireContext(), "Error loading events: ${error.message}", Toast.LENGTH_SHORT).show()
                 }
             })
+        // ---------------------------------------------------------
 
         // JOIN/LEAVE BUTTON LOGIC
         val joinLeaveButton = view.findViewById<Button>(R.id.joinLeaveButton)
@@ -94,27 +99,42 @@ class SocietyPageFragment : Fragment(R.layout.fragment_society_page) {
             joinLeaveButton.setBackgroundColor(android.graphics.Color.parseColor("#0000FF"))
         }
 
-        val currentUserId = "student1"
+        val currentUserId = "student1" //TODO:: update when login
 
         joinLeaveButton.setOnClickListener {
             if (isMember) {
                 database.child("socMemberships").child(societyId).child(currentUserId)
                     .removeValue()
                     .addOnSuccessListener {
-                        Toast.makeText(requireContext(), "Left $name", Toast.LENGTH_SHORT).show()
-                        isMember = false
-                        joinLeaveButton.text = "Join"
-                        joinLeaveButton.setBackgroundColor(android.graphics.Color.parseColor("#0000FF"))
+                        // **CHANGE: Move the increment BEFORE updating UI, and wait for it**
+                        database.child("societies").child(societyId).child("members")
+                            .setValue(com.google.firebase.database.ServerValue.increment(-1))
+                            .addOnSuccessListener {
+                                //Only update UI after increment completes
+                                Toast.makeText(requireContext(), "Left $name", Toast.LENGTH_SHORT).show()
+                                isMember = false
+                                joinLeaveButton.text = "Join"
+                                joinLeaveButton.setBackgroundColor(android.graphics.Color.parseColor("#0000FF"))
+                                val membersTextView = view.findViewById<TextView>(R.id.societyMembers)
+                                updateMemberCount(database, societyId, membersTextView)
+                            }
                     }
             } else {
                 val membership = hashMapOf("role" to "member")
                 database.child("socMemberships").child(societyId).child(currentUserId)
                     .setValue(membership)
                     .addOnSuccessListener {
-                        Toast.makeText(requireContext(), "Joined $name", Toast.LENGTH_SHORT).show()
-                        isMember = true
-                        joinLeaveButton.text = "Leave"
-                        joinLeaveButton.setBackgroundColor(android.graphics.Color.parseColor("#FF0000"))
+                        database.child("societies").child(societyId).child("members")
+                            .setValue(com.google.firebase.database.ServerValue.increment(1))
+                            .addOnSuccessListener {
+                                // Only update UI after increment completes
+                                Toast.makeText(requireContext(), "Joined $name", Toast.LENGTH_SHORT).show()
+                                isMember = true
+                                joinLeaveButton.text = "Leave"
+                                joinLeaveButton.setBackgroundColor(android.graphics.Color.parseColor("#FF0000"))
+                                val membersTextView = view.findViewById<TextView>(R.id.societyMembers)
+                                updateMemberCount(database, societyId, membersTextView)
+                            }
                     }
             }
         }
@@ -123,5 +143,21 @@ class SocietyPageFragment : Fragment(R.layout.fragment_society_page) {
             findNavController().navigateUp()
         }
     }
-}
+    private fun updateMemberCount(
+        database: com.google.firebase.database.DatabaseReference,
+        societyId: String,
+        membersTextView: TextView
+    ) {
+        database.child("societies").child(societyId).child("members")
+            .addListenerForSingleValueEvent(object : ValueEventListener {
+                override fun onDataChange(snapshot: DataSnapshot) {
+                    val updatedCount = snapshot.getValue(Int::class.java) ?: 0
+                    membersTextView.text = "$updatedCount members"
+                }
 
+                override fun onCancelled(error: DatabaseError) {
+                    // Handle error if needed
+                }
+            })
+    }
+}
