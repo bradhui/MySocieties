@@ -1,0 +1,13 @@
+<component name="libraryTable">
+  <library name="Gradle: androidx.navigation:navigation-fragment-ktx:2.9.6@aar" external-system-id="GRADLE">
+    <CLASSES>
+      <root url="jar://$USER_HOME$/.gradle/caches/8.13/transforms/4bffed7b1429dfe2b911cc02b47c1cf2/transformed/navigation-fragment-ktx-2.9.6/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/8.13/transforms/4bffed7b1429dfe2b911cc02b47c1cf2/transformed/navigation-fragment-ktx-2.9.6/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/.gradle/caches/8.13/transforms/4bffed7b1429dfe2b911cc02b47c1cf2/transformed/navigation-fragment-ktx-2.9.6/res" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES>
+      <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/androidx.navigation/navigation-fragment-ktx/2.9.6/d6e7d531ce96506b7de720eb12aecd6e13ae750b/navigation-fragment-ktx-2.9.6-sources.jar!/" />
+    </SOURCES>
+  </library>
+</component>
