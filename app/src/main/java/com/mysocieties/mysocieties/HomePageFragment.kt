@@ -11,28 +11,15 @@ import android.widget.Button
 import android.widget.SearchView
 import android.widget.Spinner
 import android.widget.Toast
-import androidx.navigation.fragment.findNavController
+import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.floatingactionbutton.FloatingActionButton
-import com.google.firebase.database.DataSnapshot
-import com.google.firebase.database.DatabaseError
-import com.google.firebase.database.FirebaseDatabase
-import com.google.firebase.database.ValueEventListener
 
 class HomePageFragment : Fragment() {
 
     private lateinit var recyclerView: RecyclerView
-    private val loadedEvents = mutableListOf<Event>()
-    private val loadedSocieties = mutableListOf<Society>()
-    private var currentMode: Mode = Mode.EVENTS
-    enum class Mode {
-        EVENTS,
-        SOCIETIES
-    }
 
-
-    private val currentUserId = "student1" // Replace with actual logged-in user ID
+    private val viewModel: HomePageViewModel by viewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -47,185 +34,98 @@ class HomePageFragment : Fragment() {
         recyclerView = view.findViewById(R.id.eventsRecyclerView)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
 
-        val eventsButton = view.findViewById<Button>(R.id.events_button)
-        val societiesButton = view.findViewById<Button>(R.id.societies_button)
-        val filterButton = view.findViewById<Button>(R.id.filter_button)
-        filterButton.setOnClickListener {
-            when (currentMode) {
-                Mode.EVENTS -> {
-                    if (loadedEvents.isNotEmpty()) showEventFilterPopup()
-                }
-                Mode.SOCIETIES -> {
-                    if (loadedSocieties.isNotEmpty()) showSocietyFilterPopup()
-                }
+        viewModel.loadEvents()
+
+        viewModel.events.observe(viewLifecycleOwner) { events ->
+            if (viewModel.currentMode.value == HomeMode.EVENTS) {
+                recyclerView.adapter = EventsAdapter(events)
             }
         }
 
-        val searchView = view.findViewById<SearchView>(R.id.searchView)
+        viewModel.societies.observe(viewLifecycleOwner) { societies ->
+            if (viewModel.currentMode.value == HomeMode.SOCIETIES) {
+                recyclerView.adapter = SocietyAdapter(societies) { viewModel.loadSocieties() }
+            }
+        }
 
-        searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+        viewModel.currentMode.observe(viewLifecycleOwner) { mode ->
+            when (mode) {
+                HomeMode.EVENTS -> viewModel.events.value?.let {
+                    recyclerView.adapter = EventsAdapter(it)
+                }
+                HomeMode.SOCIETIES -> viewModel.societies.value?.let {
+                    recyclerView.adapter = SocietyAdapter(it) { viewModel.loadSocieties() }
+                }
+                null -> {}
+            }
+        }
+
+        viewModel.isEmptyMessage.observe(viewLifecycleOwner) { show ->
+            if (show) {
+                Toast.makeText(requireContext(), "No new societies found", Toast.LENGTH_SHORT).show()
+                viewModel.clearIsEmptyMessage()
+            }
+        }
+
+        view.findViewById<Button>(R.id.filter_button).setOnClickListener {
+            when (viewModel.currentMode.value) {
+                HomeMode.EVENTS -> {
+                    val options = viewModel.getEventFilterOptions()
+                    if (options != null) showEventFilterPopup(options)
+                }
+                HomeMode.SOCIETIES -> {
+                    val options = viewModel.getSocietyFilterOptions()
+                    if (options != null) showSocietyFilterPopup(options)
+                }
+                null -> {}
+            }
+        }
+
+        view.findViewById<SearchView>(R.id.searchView).setOnQueryTextListener(object : SearchView.OnQueryTextListener {
             override fun onQueryTextSubmit(query: String?): Boolean = false
 
             override fun onQueryTextChange(newText: String?): Boolean {
                 val query = newText?.trim()?.lowercase() ?: ""
-
-                when (currentMode) {
-                    Mode.EVENTS -> searchEvents(query)
-                    Mode.SOCIETIES -> searchSocieties(query)
+                when (viewModel.currentMode.value) {
+                    HomeMode.EVENTS -> {
+                        val filtered = viewModel.filterEvents(query)
+                        recyclerView.adapter = EventsAdapter(filtered)
+                    }
+                    HomeMode.SOCIETIES -> {
+                        val filtered = viewModel.filterSocieties(query)
+                        recyclerView.adapter = SocietyAdapter(filtered) { viewModel.loadSocieties() }
+                    }
+                    null -> {}
                 }
-
                 return true
             }
         })
 
-        // Load events by default
-        loadEvents()
-
-        eventsButton.setOnClickListener {
-            currentMode = Mode.EVENTS
-            loadEvents()
+        view.findViewById<Button>(R.id.events_button).setOnClickListener {
+            viewModel.setMode(HomeMode.EVENTS)
+            viewModel.loadEvents()
         }
 
-        societiesButton.setOnClickListener {
-            currentMode = Mode.SOCIETIES
-            loadSocieties()
+        view.findViewById<Button>(R.id.societies_button).setOnClickListener {
+            viewModel.setMode(HomeMode.SOCIETIES)
+            viewModel.loadSocieties()
         }
     }
 
-    private fun loadSocieties() {
-        val database = FirebaseDatabase.getInstance().reference
-        val societies = mutableListOf<Society>()
-
-        database.child("socMemberships")
-            .addListenerForSingleValueEvent(object : ValueEventListener {
-                override fun onDataChange(membershipSnapshot: DataSnapshot) {
-
-                    val joinedSocieties = mutableSetOf<String>()
-
-                    for (societyNode in membershipSnapshot.children) {
-                        val societyId = societyNode.key ?: continue
-                        if (societyNode.hasChild(currentUserId)) {
-                            joinedSocieties.add(societyId)
-                        }
-                    }
-
-                    database.child("societies")
-                        .addListenerForSingleValueEvent(object : ValueEventListener {
-                            override fun onDataChange(societySnapshot: DataSnapshot) {
-
-                                societies.clear()
-
-                                for (societyNode in societySnapshot.children) {
-                                    val societyId = societyNode.key ?: continue
-                                    val society = societyNode.getValue(Society::class.java) ?: continue
-
-                                    society.societyId = societyId
-
-                                    if (!joinedSocieties.contains(societyId)) {
-                                        society.isMember = false
-                                        societies.add(society)
-                                    }
-                                }
-
-                                loadedSocieties.clear()
-                                loadedSocieties.addAll(societies)
-
-                                recyclerView.adapter = SocietyAdapter(societies){loadSocieties()}
-
-                                if (societies.isEmpty()) {
-                                    Toast.makeText(
-                                        requireContext(),
-                                        "No new societies found",
-                                        Toast.LENGTH_SHORT
-                                    ).show()
-                                }
-                            }
-
-                            override fun onCancelled(error: DatabaseError) {}
-                        })
-                }
-
-                override fun onCancelled(error: DatabaseError) {}
-            })
-    }
-
-    private fun loadEvents() {
-        val db = FirebaseDatabase.getInstance().reference
-        loadedEvents.clear()
-
-        // Load societies first (to get category + name)
-        db.child("societies").addListenerForSingleValueEvent(object : ValueEventListener {
-            override fun onDataChange(socSnapshot: DataSnapshot) {
-
-                val societyInfo = mutableMapOf<String, Pair<String, String>>()
-                // id -> (name, category)
-
-                for (soc in socSnapshot.children) {
-                    val id = soc.key ?: continue
-                    val name = soc.child("name").getValue(String::class.java) ?: "Unknown"
-                    val category = soc.child("category").getValue(String::class.java) ?: "Other"
-                    societyInfo[id] = name to category
-                }
-
-                // Now load events
-                db.child("events").addListenerForSingleValueEvent(object : ValueEventListener {
-                    override fun onDataChange(eventSnapshot: DataSnapshot) {
-
-                        for (societyNode in eventSnapshot.children) {
-                            val societyId = societyNode.key ?: continue
-                            val (societyName, category) = societyInfo[societyId] ?: ("Unknown" to "Other")
-
-                            for (eventNode in societyNode.children) {
-
-                                val title = eventNode.child("title").getValue(String::class.java) ?: ""
-                                val info = eventNode.child("eventinfo").getValue(String::class.java) ?: ""
-                                val location = eventNode.child("location").getValue(String::class.java) ?: ""
-                                val date = eventNode.child("date").getValue(String::class.java) ?: ""
-                                val time = eventNode.child("time").getValue(String::class.java) ?: ""
-
-                                loadedEvents.add(
-                                    Event(
-                                        eventTitle = title,
-                                        society = societyName,
-                                        eventDate = "When: $date at $time",
-                                        eventLocation = "Where: $location",
-                                        eventInfo = info,
-                                        category = category   // 👈 now included
-                                    )
-                                )
-                            }
-                        }
-
-                        recyclerView.adapter = EventsAdapter(loadedEvents)
-                    }
-
-                    override fun onCancelled(error: DatabaseError) {}
-                })
-            }
-
-            override fun onCancelled(error: DatabaseError) {}
-        })
-    }
-
-    private fun showEventFilterPopup() {
+    private fun showEventFilterPopup(options: HomePageViewModel.EventFilterOptions) {
         val popupView = layoutInflater.inflate(R.layout.popup_event_filter, null)
-
         val categorySpinner = popupView.findViewById<Spinner>(R.id.categorySpinner)
         val societySpinner = popupView.findViewById<Spinner>(R.id.societySpinner)
-
-        val categories = loadedEvents.map { it.category }.distinct().sorted()
-        val societies = loadedEvents.map { it.society }.distinct().sorted()
 
         categorySpinner.adapter = ArrayAdapter(
             requireContext(),
             android.R.layout.simple_spinner_dropdown_item,
-            listOf("Any") + categories
+            listOf("Any") + options.categories
         )
-
         societySpinner.adapter = ArrayAdapter(
             requireContext(),
             android.R.layout.simple_spinner_dropdown_item,
-            listOf("Any") + societies
+            listOf("Any") + options.societyNames
         )
 
         AlertDialog.Builder(requireContext())
@@ -234,42 +134,27 @@ class HomePageFragment : Fragment() {
             .setPositiveButton("Apply") { _, _ ->
                 val selectedCategory = categorySpinner.selectedItem.toString()
                 val selectedSociety = societySpinner.selectedItem.toString()
-
-                var filtered = loadedEvents
-
-                if (selectedCategory != "Any") {
-                    filtered = filtered.filter { it.category == selectedCategory } as MutableList<Event>
-                }
-
-                if (selectedSociety != "Any") {
-                    filtered = filtered.filter { it.society == selectedSociety } as MutableList<Event>
-                }
-
+                val filtered = viewModel.applyEventFilter(selectedCategory, selectedSociety)
                 recyclerView.adapter = EventsAdapter(filtered)
             }
             .setNegativeButton("Cancel", null)
             .show()
     }
 
-    private fun showSocietyFilterPopup() {
+    private fun showSocietyFilterPopup(options: HomePageViewModel.SocietyFilterOptions) {
         val popupView = layoutInflater.inflate(R.layout.popup_event_filter, null)
-
         val categorySpinner = popupView.findViewById<Spinner>(R.id.categorySpinner)
         val societySpinner = popupView.findViewById<Spinner>(R.id.societySpinner)
-
-        val categories = loadedSocieties.map { it.category }.distinct().sorted()
-        val names = loadedSocieties.map { it.name }.distinct().sorted()
 
         categorySpinner.adapter = ArrayAdapter(
             requireContext(),
             android.R.layout.simple_spinner_dropdown_item,
-            listOf("Any") + categories
+            listOf("Any") + options.categories
         )
-
         societySpinner.adapter = ArrayAdapter(
             requireContext(),
             android.R.layout.simple_spinner_dropdown_item,
-            listOf("Any") + names
+            listOf("Any") + options.names
         )
 
         AlertDialog.Builder(requireContext())
@@ -278,57 +163,10 @@ class HomePageFragment : Fragment() {
             .setPositiveButton("Apply") { _, _ ->
                 val selectedCategory = categorySpinner.selectedItem.toString()
                 val selectedName = societySpinner.selectedItem.toString()
-
-                var filtered = loadedSocieties.toList()
-
-                if (selectedCategory != "Any") {
-                    filtered = filtered.filter { it.category == selectedCategory }
-                }
-
-                if (selectedName != "Any") {
-                    filtered = filtered.filter { it.name == selectedName }
-                }
-
-                recyclerView.adapter = SocietyAdapter(filtered){{loadSocieties()}}
+                val filtered = viewModel.applySocietyFilter(selectedCategory, selectedName)
+                recyclerView.adapter = SocietyAdapter(filtered) { viewModel.loadSocieties() }
             }
             .setNegativeButton("Cancel", null)
             .show()
-    }
-
-    private fun matchesQuery(text: String, query: String): Boolean {
-        val t = text.lowercase()
-        val q = query.lowercase()
-
-        return t.startsWith(q) || t.contains(q)
-    }
-
-    private fun searchEvents(query: String) {
-        if (query.isEmpty()) {
-            recyclerView.adapter = EventsAdapter(loadedEvents)
-            return
-        }
-
-        val filtered = loadedEvents.filter { event ->
-            matchesQuery(event.eventTitle, query) ||
-                    matchesQuery(event.society, query) ||
-                    matchesQuery(event.category, query) ||
-                    matchesQuery(event.eventInfo, query)
-        }
-
-        recyclerView.adapter = EventsAdapter(filtered)
-    }
-
-    private fun searchSocieties(query: String) {
-        if (query.isEmpty()) {
-            recyclerView.adapter = SocietyAdapter(loadedSocieties)
-            return
-        }
-
-        val filtered = loadedSocieties.filter { soc ->
-            matchesQuery(soc.name, query) ||
-                    matchesQuery(soc.category, query)
-        }
-
-        recyclerView.adapter = SocietyAdapter(filtered)
     }
 }
