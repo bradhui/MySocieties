@@ -22,14 +22,12 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- ⭐ Top Row: Logo Left + Return Button Right -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical">
 
-                <!-- Logo (Top Left) -->
                 <ImageView
                     android:id="@+id/societyLogo"
                     android:layout_width="70dp"
@@ -37,13 +35,11 @@
                     android:src="@drawable/event_logo_placeholder"
                     android:layout_marginEnd="12dp"/>
 
-                <!-- Spacer pushes Return button to the right -->
                 <View
                     android:layout_width="0dp"
                     android:layout_height="0dp"
                     android:layout_weight="1"/>
 
-                <!-- Return Button (Top Right) -->
                 <Button
                     android:id="@+id/backButton"
                     android:layout_width="wrap_content"
@@ -53,7 +49,6 @@
                     android:textColor="@android:color/white"/>
             </LinearLayout>
 
-            <!-- ⭐ Name -->
             <TextView
                 android:id="@+id/societyName"
                 android:layout_width="wrap_content"
@@ -64,7 +59,6 @@
                 android:layout_gravity="center_horizontal"
                 android:layout_marginTop="8dp"/>
 
-            <!-- ⭐ Members -->
             <TextView
                 android:id="@+id/societyMembers"
                 android:layout_width="wrap_content"
@@ -74,7 +68,6 @@
                 android:layout_gravity="center_horizontal"
                 android:layout_marginTop="4dp"/>
 
-            <!-- ⭐ Description Label -->
             <TextView
                 android:id="@+id/descriptionLabel"
                 android:layout_width="wrap_content"
@@ -85,7 +78,6 @@
                 android:layout_marginTop="12dp"
                 android:layout_gravity="center_horizontal"/>
 
-            <!-- ⭐ Description (Centered) -->
             <TextView
                 android:id="@+id/societyDescription"
                 android:layout_width="match_parent"
@@ -99,7 +91,6 @@
                 android:clickable="true"
                 android:focusable="true"/>
 
-            <!-- ⭐ Link -->
             <TextView
                 android:id="@+id/societyLinks"
                 android:layout_width="wrap_content"
@@ -109,7 +100,6 @@
                 android:layout_marginTop="8dp"
                 android:layout_gravity="center_horizontal"/>
 
-            <!-- ⭐ Join/Leave Button -->
             <Button
                 android:id="@+id/joinLeaveButton"
                 android:layout_width="wrap_content"
