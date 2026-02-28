@@ -32,9 +32,12 @@ class AddEventViewModel : ViewModel() {
         var totalSocieties = 0
         var societiesProcessed = 0
 
+        // Get all societies where user is a committee member
         database.child("socMemberships")
             .addListenerForSingleValueEvent(object : ValueEventListener {
                 override fun onDataChange(snapshot: DataSnapshot) {
+
+                    // Count societies where user is committee
                     for (societySnapshot in snapshot.children) {
                         val role = societySnapshot.child(currentUserId).child("role")
                             .getValue(String::class.java)
@@ -47,12 +50,14 @@ class AddEventViewModel : ViewModel() {
                         return
                     }
 
+                    // Load society details for each committee society
                     for (societySnapshot in snapshot.children) {
                         val societyId = societySnapshot.key ?: continue
                         val role = societySnapshot.child(currentUserId).child("role")
                             .getValue(String::class.java)
 
                         if (role == "committee") {
+                            // Get society name
                             database.child("societies").child(societyId).child("name")
                                 .addListenerForSingleValueEvent(object : ValueEventListener {
                                     override fun onDataChange(nameSnapshot: DataSnapshot) {
@@ -60,6 +65,8 @@ class AddEventViewModel : ViewModel() {
                                             ?: "Unknown Society"
                                         societiesList.add(CommitteeSociety(societyId, societyName))
                                         societiesProcessed++
+
+                                        // Update spinner when all societies are loaded
                                         if (societiesProcessed == totalSocieties) {
                                             _committeeSocieties.value = societiesList
                                         }
