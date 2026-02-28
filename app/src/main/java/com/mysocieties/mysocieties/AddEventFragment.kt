@@ -17,7 +17,10 @@ import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.ValueEventListener
+import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 
 class AddEventFragment : Fragment() {
     private lateinit var editTextEventName: EditText
@@ -28,7 +31,8 @@ class AddEventFragment : Fragment() {
     private lateinit var editTextDescription: EditText
     private lateinit var addButton: Button
 
-    private val committeeSocieties = mutableListOf<Pair<String, String>>() // (societyId, societyName)
+    private val committeeSocieties =
+        mutableListOf<Pair<String, String>>() // (societyId, societyName)
     private var selectedSocietyId: String = ""
     private var selectedSocietyName: String = ""
 
@@ -68,7 +72,12 @@ class AddEventFragment : Fragment() {
 
         // Set up spinner selection listener
         spinnerSociety.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+            override fun onItemSelected(
+                parent: AdapterView<*>?,
+                view: View?,
+                position: Int,
+                id: Long
+            ) {
                 if (committeeSocieties.isNotEmpty()) {
                     selectedSocietyId = committeeSocieties[position].first
                     selectedSocietyName = committeeSocieties[position].second
@@ -103,7 +112,8 @@ class AddEventFragment : Fragment() {
             }
 
             if (selectedSocietyId.isEmpty()) {
-                Toast.makeText(requireContext(), "Please select a society", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "Please select a society", Toast.LENGTH_SHORT)
+                    .show()
                 return@setOnClickListener
             }
 
@@ -119,7 +129,15 @@ class AddEventFragment : Fragment() {
                 return@setOnClickListener
             }
 
-            addEventToDatabase(eventName, location, selectedSocietyId, selectedSocietyName, date, time, description)
+            addEventToDatabase(
+                eventName,
+                location,
+                selectedSocietyId,
+                selectedSocietyName,
+                date,
+                time,
+                description
+            )
         }
     }
 
@@ -127,62 +145,74 @@ class AddEventFragment : Fragment() {
         val database = FirebaseDatabase.getInstance().reference
 
         // Get all societies where user is a committee member
-        database.child("socMemberships").addListenerForSingleValueEvent(object : ValueEventListener {
-            override fun onDataChange(snapshot: DataSnapshot) {
-                committeeSocieties.clear()
-                var societiesProcessed = 0
-                var totalSocieties = 0
+        database.child("socMemberships")
+            .addListenerForSingleValueEvent(object : ValueEventListener {
+                override fun onDataChange(snapshot: DataSnapshot) {
+                    committeeSocieties.clear()
+                    var societiesProcessed = 0
+                    var totalSocieties = 0
 
-                // Count societies where user is committee
-                for (societySnapshot in snapshot.children) {
-                    val role = societySnapshot.child(currentUserId).child("role").getValue(String::class.java)
-                    if (role == "committee") {
-                        totalSocieties++
+                    // Count societies where user is committee
+                    for (societySnapshot in snapshot.children) {
+                        val role = societySnapshot.child(currentUserId).child("role")
+                            .getValue(String::class.java)
+                        if (role == "committee") {
+                            totalSocieties++
+                        }
+                    }
+
+                    if (totalSocieties == 0) {
+                        Toast.makeText(
+                            requireContext(),
+                            "You must be a committee member to create events",
+                            Toast.LENGTH_LONG
+                        ).show()
+                        addButton.isEnabled = false
+                        return
+                    }
+
+                    // Load society details for each committee society
+                    for (societySnapshot in snapshot.children) {
+                        val societyId = societySnapshot.key ?: continue
+                        val role = societySnapshot.child(currentUserId).child("role")
+                            .getValue(String::class.java)
+
+                        if (role == "committee") {
+                            // Get society name
+                            database.child("societies").child(societyId).child("name")
+                                .addListenerForSingleValueEvent(object : ValueEventListener {
+                                    override fun onDataChange(nameSnapshot: DataSnapshot) {
+                                        val societyName = nameSnapshot.getValue(String::class.java)
+                                            ?: "Unknown Society"
+                                        committeeSocieties.add(Pair(societyId, societyName))
+
+                                        societiesProcessed++
+
+                                        // Update spinner when all societies are loaded
+                                        if (societiesProcessed == totalSocieties) {
+                                            setupSpinner()
+                                        }
+                                    }
+
+                                    override fun onCancelled(error: DatabaseError) {
+                                        societiesProcessed++
+                                        if (societiesProcessed == totalSocieties) {
+                                            setupSpinner()
+                                        }
+                                    }
+                                })
+                        }
                     }
                 }
 
-                if (totalSocieties == 0) {
-                    Toast.makeText(requireContext(), "You must be a committee member to create events", Toast.LENGTH_LONG).show()
-                    addButton.isEnabled = false
-                    return
+                override fun onCancelled(error: DatabaseError) {
+                    Toast.makeText(
+                        requireContext(),
+                        "Error loading societies: ${error.message}",
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
-
-                // Load society details for each committee society
-                for (societySnapshot in snapshot.children) {
-                    val societyId = societySnapshot.key ?: continue
-                    val role = societySnapshot.child(currentUserId).child("role").getValue(String::class.java)
-
-                    if (role == "committee") {
-                        // Get society name
-                        database.child("societies").child(societyId).child("name")
-                            .addListenerForSingleValueEvent(object : ValueEventListener {
-                                override fun onDataChange(nameSnapshot: DataSnapshot) {
-                                    val societyName = nameSnapshot.getValue(String::class.java) ?: "Unknown Society"
-                                    committeeSocieties.add(Pair(societyId, societyName))
-
-                                    societiesProcessed++
-
-                                    // Update spinner when all societies are loaded
-                                    if (societiesProcessed == totalSocieties) {
-                                        setupSpinner()
-                                    }
-                                }
-
-                                override fun onCancelled(error: DatabaseError) {
-                                    societiesProcessed++
-                                    if (societiesProcessed == totalSocieties) {
-                                        setupSpinner()
-                                    }
-                                }
-                            })
-                    }
-                }
-            }
-
-            override fun onCancelled(error: DatabaseError) {
-                Toast.makeText(requireContext(), "Error loading societies: ${error.message}", Toast.LENGTH_SHORT).show()
-            }
-        })
+            })
     }
 
     private fun setupSpinner() {
@@ -246,30 +276,47 @@ class AddEventFragment : Fragment() {
     ) {
         val database = FirebaseDatabase.getInstance().reference
 
-        // Generate unique event ID
-        val eventId = database.child("events").child(societyId).push().key
+        // Get all existing events for this society to determine the next event number
+        database.child("events").child(societyId).get()
+            .addOnSuccessListener { snapshot ->
+                // Count existing events and increment
+                val existingEventCount = snapshot.childrenCount.toInt()
+                val nextEventNumber = existingEventCount + 1
+                val eventId = "event$nextEventNumber"
 
-        if (eventId != null) {
-            // Create event object matching your database structure
-            val event = hashMapOf(
-                "title" to eventName,
-                "location" to location,
-                "date" to date,
-                "time" to time,
-                "eventinfo" to description
-            )
+                // Create event object matching your database structure
+                val event = hashMapOf(
+                    "title" to eventName,
+                    "eventinfo" to description,
+                    "location" to location,
+                    "date" to date,
+                    "time" to time
+                )
 
-            // Write to events/{societyId}/{eventId}
-            database.child("events").child(societyId).child(eventId).setValue(event)
-                .addOnSuccessListener {
-                    Toast.makeText(requireContext(), "Event added successfully!", Toast.LENGTH_SHORT).show()
-                    parentFragmentManager.popBackStack()
-                }
-                .addOnFailureListener { e ->
-                    Toast.makeText(requireContext(), "Failed to add event: ${e.message}", Toast.LENGTH_SHORT).show()
-                }
-        } else {
-            Toast.makeText(requireContext(), "Error generating event ID", Toast.LENGTH_SHORT).show()
-        }
+                // Write to events/{societyId}/{eventId}
+                database.child("events").child(societyId).child(eventId).setValue(event)
+                    .addOnSuccessListener {
+                        Toast.makeText(
+                            requireContext(),
+                            "Event added successfully!",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        parentFragmentManager.popBackStack()
+                    }
+                    .addOnFailureListener { e ->
+                        Toast.makeText(
+                            requireContext(),
+                            "Failed to add event: ${e.message}",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+            }
+            .addOnFailureListener { e ->
+                Toast.makeText(
+                    requireContext(),
+                    "Failed to load events: ${e.message}",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
     }
 }
