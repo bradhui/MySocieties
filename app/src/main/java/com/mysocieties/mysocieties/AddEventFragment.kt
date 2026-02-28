@@ -13,14 +13,8 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.Spinner
 import android.widget.Toast
-import com.google.firebase.database.DataSnapshot
-import com.google.firebase.database.DatabaseError
-import com.google.firebase.database.FirebaseDatabase
-import com.google.firebase.database.ValueEventListener
-import java.text.SimpleDateFormat
+import androidx.fragment.app.viewModels
 import java.util.Calendar
-import java.util.Date
-import java.util.Locale
 
 class AddEventFragment : Fragment() {
     private lateinit var editTextEventName: EditText
@@ -31,12 +25,9 @@ class AddEventFragment : Fragment() {
     private lateinit var editTextDescription: EditText
     private lateinit var addButton: Button
 
-    private val committeeSocieties =
-        mutableListOf<Pair<String, String>>() // (societyId, societyName)
+    private val viewModel: AddEventViewModel by viewModels()
     private var selectedSocietyId: String = ""
     private var selectedSocietyName: String = ""
-
-    private val currentUserId = "student2" // TODO: Replace with actual logged-in user
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -48,7 +39,6 @@ class AddEventFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Bind views
         editTextEventName = view.findViewById(R.id.editTextEventName)
         editTextLocation = view.findViewById(R.id.editTextLocation)
         spinnerSociety = view.findViewById(R.id.spinnerSociety)
@@ -57,20 +47,45 @@ class AddEventFragment : Fragment() {
         editTextDescription = view.findViewById(R.id.editTextDescription)
         addButton = view.findViewById(R.id.addButton)
 
-        // Load societies where user is committee member
-        loadCommitteeSocieties()
+        viewModel.loadCommitteeSocieties()
 
-        // Set up date picker
-        editTextDate.setOnClickListener {
-            showDatePicker()
+        viewModel.committeeSocieties.observe(viewLifecycleOwner) { societies ->
+            val societyNames = societies.map { it.name }
+            val adapter = ArrayAdapter(
+                requireContext(),
+                android.R.layout.simple_spinner_item,
+                societyNames
+            )
+            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            spinnerSociety.adapter = adapter
+            if (societies.isNotEmpty()) {
+                selectedSocietyId = societies[0].id
+                selectedSocietyName = societies[0].name
+            }
         }
 
-        // Set up time picker
-        editTextTime.setOnClickListener {
-            showTimePicker()
+        viewModel.addButtonEnabled.observe(viewLifecycleOwner) { enabled ->
+            addButton.isEnabled = enabled
         }
 
-        // Set up spinner selection listener
+        viewModel.errorMessage.observe(viewLifecycleOwner) { message ->
+            message?.let {
+                Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
+                viewModel.clearError()
+            }
+        }
+
+        viewModel.addSuccess.observe(viewLifecycleOwner) { success ->
+            if (success) {
+                Toast.makeText(requireContext(), "Event added successfully!", Toast.LENGTH_SHORT).show()
+                parentFragmentManager.popBackStack()
+                viewModel.clearAddSuccess()
+            }
+        }
+
+        editTextDate.setOnClickListener { showDatePicker() }
+        editTextTime.setOnClickListener { showTimePicker() }
+
         spinnerSociety.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(
                 parent: AdapterView<*>?,
@@ -78,9 +93,10 @@ class AddEventFragment : Fragment() {
                 position: Int,
                 id: Long
             ) {
-                if (committeeSocieties.isNotEmpty()) {
-                    selectedSocietyId = committeeSocieties[position].first
-                    selectedSocietyName = committeeSocieties[position].second
+                val societies = viewModel.committeeSocieties.value
+                if (!societies.isNullOrEmpty() && position < societies.size) {
+                    selectedSocietyId = societies[position].id
+                    selectedSocietyName = societies[position].name
                 }
             }
 
@@ -90,7 +106,6 @@ class AddEventFragment : Fragment() {
             }
         }
 
-        // Listen for button clicks
         addButton.setOnClickListener {
             val eventName = editTextEventName.text.toString().trim()
             val location = editTextLocation.text.toString().trim()
@@ -98,161 +113,62 @@ class AddEventFragment : Fragment() {
             val time = editTextTime.text.toString().trim()
             val description = editTextDescription.text.toString().trim()
 
-            // Validation
-            if (eventName.isEmpty()) {
-                editTextEventName.error = "Event name is required"
-                editTextEventName.requestFocus()
-                return@setOnClickListener
-            }
-
-            if (location.isEmpty()) {
-                editTextLocation.error = "Location is required"
-                editTextLocation.requestFocus()
-                return@setOnClickListener
-            }
-
-            if (selectedSocietyId.isEmpty()) {
-                Toast.makeText(requireContext(), "Please select a society", Toast.LENGTH_SHORT)
-                    .show()
-                return@setOnClickListener
-            }
-
-            if (date.isEmpty()) {
-                editTextDate.error = "Date is required"
-                editTextDate.requestFocus()
-                return@setOnClickListener
-            }
-
-            if (time.isEmpty()) {
-                editTextTime.error = "Time is required"
-                editTextTime.requestFocus()
-                return@setOnClickListener
-            }
-
-            addEventToDatabase(
-                eventName,
-                location,
-                selectedSocietyId,
-                selectedSocietyName,
-                date,
-                time,
-                description
+            val validation = viewModel.validateInput(
+                eventName, location, date, time, selectedSocietyId
             )
-        }
-    }
 
-    private fun loadCommitteeSocieties() {
-        val database = FirebaseDatabase.getInstance().reference
-
-        // Get all societies where user is a committee member
-        database.child("socMemberships")
-            .addListenerForSingleValueEvent(object : ValueEventListener {
-                override fun onDataChange(snapshot: DataSnapshot) {
-                    committeeSocieties.clear()
-                    var societiesProcessed = 0
-                    var totalSocieties = 0
-
-                    // Count societies where user is committee
-                    for (societySnapshot in snapshot.children) {
-                        val role = societySnapshot.child(currentUserId).child("role")
-                            .getValue(String::class.java)
-                        if (role == "committee") {
-                            totalSocieties++
-                        }
-                    }
-
-                    if (totalSocieties == 0) {
-                        Toast.makeText(
-                            requireContext(),
-                            "You must be a committee member to create events",
-                            Toast.LENGTH_LONG
-                        ).show()
-                        addButton.isEnabled = false
-                        return
-                    }
-
-                    // Load society details for each committee society
-                    for (societySnapshot in snapshot.children) {
-                        val societyId = societySnapshot.key ?: continue
-                        val role = societySnapshot.child(currentUserId).child("role")
-                            .getValue(String::class.java)
-
-                        if (role == "committee") {
-                            // Get society name
-                            database.child("societies").child(societyId).child("name")
-                                .addListenerForSingleValueEvent(object : ValueEventListener {
-                                    override fun onDataChange(nameSnapshot: DataSnapshot) {
-                                        val societyName = nameSnapshot.getValue(String::class.java)
-                                            ?: "Unknown Society"
-                                        committeeSocieties.add(Pair(societyId, societyName))
-
-                                        societiesProcessed++
-
-                                        // Update spinner when all societies are loaded
-                                        if (societiesProcessed == totalSocieties) {
-                                            setupSpinner()
-                                        }
-                                    }
-
-                                    override fun onCancelled(error: DatabaseError) {
-                                        societiesProcessed++
-                                        if (societiesProcessed == totalSocieties) {
-                                            setupSpinner()
-                                        }
-                                    }
-                                })
-                        }
-                    }
+            when (validation) {
+                AddEventViewModel.ValidationResult.EventNameRequired -> {
+                    editTextEventName.error = "Event name is required"
+                    editTextEventName.requestFocus()
+                    return@setOnClickListener
                 }
-
-                override fun onCancelled(error: DatabaseError) {
-                    Toast.makeText(
-                        requireContext(),
-                        "Error loading societies: ${error.message}",
-                        Toast.LENGTH_SHORT
-                    ).show()
+                AddEventViewModel.ValidationResult.LocationRequired -> {
+                    editTextLocation.error = "Location is required"
+                    editTextLocation.requestFocus()
+                    return@setOnClickListener
                 }
-            })
-    }
-
-    private fun setupSpinner() {
-        // Create array of society names for the spinner
-        val societyNames = committeeSocieties.map { it.second }
-
-        val adapter = ArrayAdapter(
-            requireContext(),
-            android.R.layout.simple_spinner_item,
-            societyNames
-        )
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spinnerSociety.adapter = adapter
-
-        // Select first item by default
-        if (committeeSocieties.isNotEmpty()) {
-            selectedSocietyId = committeeSocieties[0].first
-            selectedSocietyName = committeeSocieties[0].second
+                AddEventViewModel.ValidationResult.SocietyRequired -> {
+                    Toast.makeText(requireContext(), "Please select a society", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+                AddEventViewModel.ValidationResult.DateRequired -> {
+                    editTextDate.error = "Date is required"
+                    editTextDate.requestFocus()
+                    return@setOnClickListener
+                }
+                AddEventViewModel.ValidationResult.TimeRequired -> {
+                    editTextTime.error = "Time is required"
+                    editTextTime.requestFocus()
+                    return@setOnClickListener
+                }
+                AddEventViewModel.ValidationResult.Valid -> {
+                    viewModel.addEvent(
+                        eventName, location, selectedSocietyId, selectedSocietyName,
+                        date, time, description
+                    )
+                }
+            }
         }
     }
 
     private fun showDatePicker() {
         val calendar = Calendar.getInstance()
-        val datePickerDialog = DatePickerDialog(
+        DatePickerDialog(
             requireContext(),
             { _, year, month, day ->
-                // Format as YYYY-MM-DD to match your database format
                 val formattedDate = String.format("%d-%02d-%02d", year, month + 1, day)
                 editTextDate.setText(formattedDate)
             },
             calendar.get(Calendar.YEAR),
             calendar.get(Calendar.MONTH),
             calendar.get(Calendar.DAY_OF_MONTH)
-        )
-        datePickerDialog.show()
+        ).show()
     }
 
     private fun showTimePicker() {
         val calendar = Calendar.getInstance()
-        val timePickerDialog = TimePickerDialog(
+        TimePickerDialog(
             requireContext(),
             { _, hour, minute ->
                 val formattedTime = String.format("%02d:%02d", hour, minute)
@@ -261,62 +177,6 @@ class AddEventFragment : Fragment() {
             calendar.get(Calendar.HOUR_OF_DAY),
             calendar.get(Calendar.MINUTE),
             true
-        )
-        timePickerDialog.show()
-    }
-
-    private fun addEventToDatabase(
-        eventName: String,
-        location: String,
-        societyId: String,
-        societyName: String,
-        date: String,
-        time: String,
-        description: String
-    ) {
-        val database = FirebaseDatabase.getInstance().reference
-
-        // Get all existing events for this society to determine the next event number
-        database.child("events").child(societyId).get()
-            .addOnSuccessListener { snapshot ->
-                // Count existing events and increment
-                val existingEventCount = snapshot.childrenCount.toInt()
-                val nextEventNumber = existingEventCount + 1
-                val eventId = "event$nextEventNumber"
-
-                // Create event object matching your database structure
-                val event = hashMapOf(
-                    "title" to eventName,
-                    "eventinfo" to description,
-                    "location" to location,
-                    "date" to date,
-                    "time" to time
-                )
-
-                // Write to events/{societyId}/{eventId}
-                database.child("events").child(societyId).child(eventId).setValue(event)
-                    .addOnSuccessListener {
-                        Toast.makeText(
-                            requireContext(),
-                            "Event added successfully!",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                        parentFragmentManager.popBackStack()
-                    }
-                    .addOnFailureListener { e ->
-                        Toast.makeText(
-                            requireContext(),
-                            "Failed to add event: ${e.message}",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-            }
-            .addOnFailureListener { e ->
-                Toast.makeText(
-                    requireContext(),
-                    "Failed to load events: ${e.message}",
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
+        ).show()
     }
 }
