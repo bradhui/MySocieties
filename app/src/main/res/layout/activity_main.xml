@@ -15,7 +15,8 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:title="MySocieties"
-        app:titleTextColor="@color/white" />
+        app:titleTextColor="@color/white"
+        app:titleMarginStart="8dp"/>
 
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/fragmentContainerView"
