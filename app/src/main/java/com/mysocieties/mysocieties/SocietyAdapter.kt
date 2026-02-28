@@ -16,7 +16,8 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.database.FirebaseDatabase
 
 // Adapter class for RecyclerView
-class SocietyAdapter(private val societies: List<Society>) :
+class SocietyAdapter(private val societies: List<Society>, private val onDataChanged: (() -> Unit)? = null) :
+
     RecyclerView.Adapter<SocietyAdapter.SocietyViewHolder>() {
 
     // ViewHolder class holds references to the views in each society card
@@ -68,9 +69,12 @@ class SocietyAdapter(private val societies: List<Society>) :
                 database.child("socMemberships").child(society.societyId).child(currentUserId)
                     .removeValue()
                     .addOnSuccessListener {
+                        database.child("societies").child(society.societyId).child("members")
+                            .setValue(com.google.firebase.database.ServerValue.increment(-1)) //Deincrements member count
                         Toast.makeText(context, "Left ${society.name}", Toast.LENGTH_SHORT).show()
                         society.isMember = false
                         notifyItemChanged(position)
+                        onDataChanged?.invoke()
                     }
                     .addOnFailureListener { e ->
                         Toast.makeText(context, "Failed to leave: ${e.message}", Toast.LENGTH_SHORT).show()
@@ -83,9 +87,12 @@ class SocietyAdapter(private val societies: List<Society>) :
                 database.child("socMemberships").child(society.societyId).child(currentUserId)
                     .setValue(membership)
                     .addOnSuccessListener {
+                        database.child("societies").child(society.societyId).child("members")
+                            .setValue(com.google.firebase.database.ServerValue.increment(1)) //Increments member count
                         Toast.makeText(context, "Joined ${society.name}", Toast.LENGTH_SHORT).show()
                         society.isMember = true
                         notifyItemChanged(position)
+                        onDataChanged?.invoke()
                     }
                     .addOnFailureListener { e ->
                         Toast.makeText(context, "Failed to join: ${e.message}", Toast.LENGTH_SHORT).show()

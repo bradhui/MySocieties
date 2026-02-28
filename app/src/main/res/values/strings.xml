@@ -1,5 +1,8 @@
 <resources>
     <string name="app_name">MySocieties</string>
-    <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="events">Events</string>
+    <string name="events_header">Events • %1$s</string>
+    <string name="when_format">When: %1$s at %2$s</string>
+    <string name="where_format">Where: %1$s</string>
 </resources>

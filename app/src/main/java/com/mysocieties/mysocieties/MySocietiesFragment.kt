@@ -81,7 +81,7 @@ class MySocietiesFragment : Fragment() {
                     matchesQuery(soc.category, query)
         }
 
-        recyclerView.adapter = SocietyAdapter(filtered)
+        recyclerView.adapter = SocietyAdapter(filtered){loadSocieties()}
     }
 
     private fun loadSocieties() {
@@ -128,7 +128,7 @@ class MySocietiesFragment : Fragment() {
                                 loadedSocieties.clear()
                                 loadedSocieties.addAll(societies)
                                 // Update RecyclerView
-                                recyclerView.adapter = SocietyAdapter(societies)
+                                recyclerView.adapter = SocietyAdapter(societies){loadSocieties()}
 
 
                                 if (societies.isEmpty()) {
