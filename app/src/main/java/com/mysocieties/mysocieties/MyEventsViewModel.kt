@@ -25,11 +25,36 @@ class MyEventsViewModel : ViewModel() {
     private val _isEmptyMessage = MutableLiveData<Boolean>()
     val isEmptyMessage: LiveData<Boolean> = _isEmptyMessage
 
+    private val _isCommitteeMember = MutableLiveData<Boolean>()
+    val isCommitteeMember: LiveData<Boolean> = _isCommitteeMember
+
     private val dateFormats = listOf(
         SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()),
         SimpleDateFormat("d/M/yyyy", Locale.getDefault()),
         SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
     ).onEach { it.isLenient = false }
+
+    fun checkIfCommitteeMember(userId: String) {
+        val database = FirebaseDatabase.getInstance().reference
+
+        database.child("socMemberships").addListenerForSingleValueEvent(object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                var isCommittee = false
+                for (societySnapshot in snapshot.children) {
+                    val role = societySnapshot.child(userId).child("role").getValue(String::class.java)
+                    if (role == "committee") {
+                        isCommittee = true
+                        break
+                    }
+                }
+                _isCommitteeMember.value = isCommittee
+            }
+
+            override fun onCancelled(error: DatabaseError) {
+                _isCommitteeMember.value = false
+            }
+        })
+    }
 
     fun loadEventsFromFirebase(whenFormat: String, whereFormat: String) {
         val database = FirebaseDatabase.getInstance().reference

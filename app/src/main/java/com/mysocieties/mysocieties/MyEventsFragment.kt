@@ -1,7 +1,7 @@
 package com.mysocieties.mysocieties
 
+import androidx.navigation.fragment.findNavController
 import android.os.Bundle
-import android.util.TypedValue
 import android.view.View
 import android.widget.TextView
 import android.widget.Toast
@@ -9,6 +9,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.prolificinteractive.materialcalendarview.CalendarDay
 import com.prolificinteractive.materialcalendarview.DayViewDecorator
 import com.prolificinteractive.materialcalendarview.DayViewFacade
@@ -22,6 +23,7 @@ class MyEventsFragment : Fragment(R.layout.fragment_my_events) {
     private lateinit var recyclerView: RecyclerView
     private lateinit var calendarView: MaterialCalendarView
     private lateinit var selectedDateText: TextView
+    private lateinit var eventCreation: FloatingActionButton
 
     private val viewModel: MyEventsViewModel by viewModels()
 
@@ -31,6 +33,7 @@ class MyEventsFragment : Fragment(R.layout.fragment_my_events) {
         recyclerView = view.findViewById(R.id.eventsRecycler)
         calendarView = view.findViewById(R.id.calendarView)
         selectedDateText = view.findViewById(R.id.selectedDateText)
+        eventCreation = view.findViewById(R.id.createEvent)
 
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
 
@@ -43,6 +46,7 @@ class MyEventsFragment : Fragment(R.layout.fragment_my_events) {
         val whenFormat = getString(R.string.when_format)
         val whereFormat = getString(R.string.where_format)
         viewModel.loadEventsFromFirebase(whenFormat, whereFormat)
+        viewModel.checkIfCommitteeMember("student2")
 
         viewModel.allEvents.observe(viewLifecycleOwner) {
             val dayMarkers = viewModel.getDaysWithEvents()
@@ -57,6 +61,10 @@ class MyEventsFragment : Fragment(R.layout.fragment_my_events) {
                 today.get(Calendar.MONTH),
                 today.get(Calendar.DAY_OF_MONTH)
             )
+        }
+
+        viewModel.isCommitteeMember.observe(viewLifecycleOwner) { isCommittee ->
+            eventCreation.visibility = if (isCommittee) View.VISIBLE else View.GONE
         }
 
         viewModel.errorMessage.observe(viewLifecycleOwner) { message ->
@@ -78,6 +86,10 @@ class MyEventsFragment : Fragment(R.layout.fragment_my_events) {
                 showEventsForDay(day.year, day.month - 1, day.day)
             }
         )
+
+        eventCreation.setOnClickListener {
+            findNavController().navigate(R.id.action_myEventsFragment_to_addEventFragment)
+        }
     }
 
     private fun showEventsForDay(year: Int, monthZeroBased: Int, dayOfMonth: Int) {
@@ -101,4 +113,3 @@ class MyEventsFragment : Fragment(R.layout.fragment_my_events) {
         }
     }
 }
-
