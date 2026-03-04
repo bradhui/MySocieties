@@ -7,6 +7,7 @@ import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.ValueEventListener
+import java.util.UUID
 
 data class CommitteeSociety(val id: String, val name: String)
 
@@ -100,30 +101,21 @@ class AddEventViewModel : ViewModel() {
     ) {
         val database = FirebaseDatabase.getInstance().reference
 
-        database.child("events").child(societyId).get()
-            .addOnSuccessListener { snapshot ->
-                val existingEventCount = snapshot.childrenCount.toInt()
-                val nextEventNumber = existingEventCount + 1
-                val eventId = "event$nextEventNumber"
+        val event = hashMapOf(
+            "title" to eventName,
+            "eventinfo" to description,
+            "location" to location,
+            "date" to date,
+            "time" to time
+        )
 
-                val event = hashMapOf(
-                    "title" to eventName,
-                    "eventinfo" to description,
-                    "location" to location,
-                    "date" to date,
-                    "time" to time
-                )
-
-                database.child("events").child(societyId).child(eventId).setValue(event)
-                    .addOnSuccessListener {
-                        _addSuccess.value = true
-                    }
-                    .addOnFailureListener { e ->
-                        _errorMessage.value = "Failed to add event: ${e.message}"
-                    }
+        // push() generates a unique ID like "-OKx92mXa1bCdEfGhIjK"
+        database.child("events").child(societyId).push().setValue(event)
+            .addOnSuccessListener {
+                _addSuccess.value = true
             }
             .addOnFailureListener { e ->
-                _errorMessage.value = "Failed to load events: ${e.message}"
+                _errorMessage.value = "Failed to add event: ${e.message}"
             }
     }
 
