@@ -34,6 +34,11 @@ class MyEventsViewModel : ViewModel() {
         SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
     ).onEach { it.isLenient = false }
 
+    private val timeFormats = listOf(
+        SimpleDateFormat("HH:mm", Locale.getDefault()),
+        SimpleDateFormat("H:mm", Locale.getDefault())
+    ).onEach { it.isLenient = false }
+
     fun checkIfCommitteeMember(userId: String) {
         val database = FirebaseDatabase.getInstance().reference
 
@@ -125,11 +130,16 @@ class MyEventsViewModel : ViewModel() {
             set(Calendar.MILLISECOND, 0)
         }
 
-        return events.filter { ev ->
-            val dateStr = extractDateOnly(ev.eventDate)
-            val evCal = parseDateToCalendar(dateStr) ?: return@filter false
-            sameDay(evCal, selected)
-        }
+        val now = System.currentTimeMillis()
+        return events
+            .filter { ev ->
+                val dateStr = extractDateOnly(ev.eventDate)
+                val evCal = parseDateToCalendar(dateStr) ?: return@filter false
+                sameDay(evCal, selected)
+            }
+            .sortedBy { ev ->
+                kotlin.math.abs(parseEventDateTime(ev.eventDate) - now)
+            }
     }
 
     fun getDaysWithEvents(): List<DayMarker> {
@@ -176,6 +186,35 @@ class MyEventsViewModel : ViewModel() {
             .firstOrNull()
             ?.trim()
             ?: ""
+    }
+
+    private fun extractTimeOnly(eventDateField: String): String {
+        return eventDateField
+            .removePrefix("When:")
+            .trim()
+            .split(" at ")
+            .getOrNull(1)
+            ?.trim()
+            ?: ""
+    }
+
+    private fun parseEventDateTime(eventDateField: String): Long {
+        val dateStr = extractDateOnly(eventDateField)
+        val timeStr = extractTimeOnly(eventDateField)
+        val dateCal = parseDateToCalendar(dateStr) ?: return Long.MAX_VALUE
+        if (timeStr.isEmpty()) return dateCal.timeInMillis
+        for (fmt in timeFormats) {
+            try {
+                val t = fmt.parse(timeStr) ?: continue
+                val timeCal = Calendar.getInstance().apply { time = t }
+                dateCal.set(Calendar.HOUR_OF_DAY, timeCal.get(Calendar.HOUR_OF_DAY))
+                dateCal.set(Calendar.MINUTE, timeCal.get(Calendar.MINUTE))
+                dateCal.set(Calendar.SECOND, 0)
+                dateCal.set(Calendar.MILLISECOND, 0)
+                return dateCal.timeInMillis
+            } catch (_: ParseException) {}
+        }
+        return dateCal.timeInMillis
     }
 
     private fun parseDateToCalendar(dateStr: String): Calendar? {
