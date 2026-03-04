@@ -34,6 +34,7 @@ class HomePageFragment : Fragment() {
         recyclerView = view.findViewById(R.id.eventsRecyclerView)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
 
+        // Load events by default
         viewModel.loadEvents()
 
         viewModel.events.observe(viewLifecycleOwner) { events ->
