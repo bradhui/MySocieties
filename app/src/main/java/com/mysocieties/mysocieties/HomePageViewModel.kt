@@ -95,6 +95,7 @@ class HomePageViewModel : ViewModel() {
                             val (societyName, category) = societyInfo[societyId] ?: ("Unknown" to "Other")
 
                             for (eventNode in societyNode.children) {
+                                val eventId = eventNode.key ?: continue
                                 val title = eventNode.child("title").getValue(String::class.java) ?: ""
                                 val info = eventNode.child("eventinfo").getValue(String::class.java) ?: ""
                                 val location = eventNode.child("location").getValue(String::class.java) ?: ""
@@ -103,6 +104,8 @@ class HomePageViewModel : ViewModel() {
 
                                 eventsList.add(
                                     Event(
+                                        eventId = eventId,
+                                        societyId = societyId,
                                         eventTitle = title,
                                         society = societyName,
                                         eventDate = "When: $date at $time",

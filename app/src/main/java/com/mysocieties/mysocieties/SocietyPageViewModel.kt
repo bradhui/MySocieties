@@ -35,6 +35,7 @@ class SocietyPageViewModel : ViewModel() {
             .addListenerForSingleValueEvent(object : ValueEventListener {
                 override fun onDataChange(snapshot: DataSnapshot) {
                     for (eventNode in snapshot.children) {
+                        val eventId = eventNode.key ?: continue
                         val title = eventNode.child("title").getValue(String::class.java) ?: ""
                         val info = eventNode.child("eventinfo").getValue(String::class.java) ?: ""
                         val location = eventNode.child("location").getValue(String::class.java) ?: ""
@@ -42,6 +43,8 @@ class SocietyPageViewModel : ViewModel() {
                         val time = eventNode.child("time").getValue(String::class.java) ?: ""
 
                         val event = Event(
+                            eventId = eventId,
+                            societyId = societyId,
                             eventTitle = title,
                             society = societyName,
                             eventDate = "When: $date at $time",

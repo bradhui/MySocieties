@@ -8,12 +8,18 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
-import androidx.compose.material3.AlertDialog
+import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
+import com.google.firebase.database.FirebaseDatabase
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 
-class EventsAdapter(private val events: List<Event>) :
-    RecyclerView.Adapter<EventsAdapter.EventViewHolder>() {
+class EventsAdapter(
+    private val events: List<Event>,
+    private val currentUserId: String = "student1"
+) : RecyclerView.Adapter<EventsAdapter.EventViewHolder>() {
 
     class EventViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val title: TextView = view.findViewById(R.id.event_title)
@@ -47,8 +53,25 @@ class EventsAdapter(private val events: List<Event>) :
         // Set placeholder logo
         holder.logo.setImageResource(R.drawable.event_logo_placeholder)
 
-        holder.showInterest.setOnClickListener {
-            println("Show Interest clicked for ${event.eventTitle}")
+        holder.showInterest.setOnClickListener { view ->
+            if (event.eventId.isEmpty()) {
+                Toast.makeText(view.context, "Cannot record interest for this event", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            val respondedAt = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
+            val attendance = hashMapOf(
+                "respondedAt" to respondedAt,
+                "status" to "interested"
+            )
+            val db = FirebaseDatabase.getInstance().reference
+            db.child("eventAttendance").child(event.eventId).child(currentUserId)
+                .setValue(attendance)
+                .addOnSuccessListener {
+                    Toast.makeText(view.context, "Interest recorded!", Toast.LENGTH_SHORT).show()
+                }
+                .addOnFailureListener { e ->
+                    Toast.makeText(view.context, "Failed: ${e.message}", Toast.LENGTH_SHORT).show()
+                }
         }
 
         holder.whosGoing.setOnClickListener {

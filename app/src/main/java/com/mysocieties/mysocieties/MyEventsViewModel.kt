@@ -77,6 +77,7 @@ class MyEventsViewModel : ViewModel() {
                             val societyName = societyMap[societyId] ?: "Unknown Society"
 
                             for (eventNode in societyNode.children) {
+                                val eventId = eventNode.key ?: continue
                                 val title = eventNode.child("title").getValue(String::class.java) ?: ""
                                 val eventInfo = eventNode.child("eventinfo").getValue(String::class.java) ?: ""
                                 val location = eventNode.child("location").getValue(String::class.java) ?: ""
@@ -84,6 +85,8 @@ class MyEventsViewModel : ViewModel() {
                                 val time = eventNode.child("time").getValue(String::class.java) ?: ""
 
                                 val event = Event(
+                                    eventId = eventId,
+                                    societyId = societyId,
                                     eventTitle = title,
                                     society = societyName,
                                     eventDate = String.format(Locale.getDefault(), whenFormat, date, time),
