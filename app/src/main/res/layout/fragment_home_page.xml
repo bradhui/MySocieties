@@ -79,5 +79,15 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
 
+    <androidx.appcompat.widget.SwitchCompat
+        android:id="@+id/membership_switch"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp"
+        android:text="My Societies Only"
+        android:textSize="14sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/societies_button"
+        app:layout_constraintBottom_toBottomOf="@+id/filter_button" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

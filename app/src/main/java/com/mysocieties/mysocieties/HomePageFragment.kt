@@ -11,6 +11,7 @@ import android.widget.Button
 import android.widget.SearchView
 import android.widget.Spinner
 import android.widget.Toast
+import androidx.appcompat.widget.SwitchCompat
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -54,16 +55,19 @@ class HomePageFragment : Fragment() {
                 HomeMode.EVENTS -> viewModel.events.value?.let {
                     recyclerView.adapter = EventsAdapter(it)
                 }
+
                 HomeMode.SOCIETIES -> viewModel.societies.value?.let {
                     recyclerView.adapter = SocietyAdapter(it) { viewModel.loadSocieties() }
                 }
+
                 null -> {}
             }
         }
 
         viewModel.isEmptyMessage.observe(viewLifecycleOwner) { show ->
             if (show) {
-                Toast.makeText(requireContext(), "No new societies found", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "No new societies found", Toast.LENGTH_SHORT)
+                    .show()
                 viewModel.clearIsEmptyMessage()
             }
         }
@@ -74,33 +78,39 @@ class HomePageFragment : Fragment() {
                     val options = viewModel.getEventFilterOptions()
                     if (options != null) showEventFilterPopup(options)
                 }
+
                 HomeMode.SOCIETIES -> {
                     val options = viewModel.getSocietyFilterOptions()
                     if (options != null) showSocietyFilterPopup(options)
                 }
+
                 null -> {}
             }
         }
 
-        view.findViewById<SearchView>(R.id.searchView).setOnQueryTextListener(object : SearchView.OnQueryTextListener {
-            override fun onQueryTextSubmit(query: String?): Boolean = false
+        view.findViewById<SearchView>(R.id.searchView)
+            .setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+                override fun onQueryTextSubmit(query: String?): Boolean = false
 
-            override fun onQueryTextChange(newText: String?): Boolean {
-                val query = newText?.trim()?.lowercase() ?: ""
-                when (viewModel.currentMode.value) {
-                    HomeMode.EVENTS -> {
-                        val filtered = viewModel.filterEvents(query)
-                        recyclerView.adapter = EventsAdapter(filtered)
+                override fun onQueryTextChange(newText: String?): Boolean {
+                    val query = newText?.trim()?.lowercase() ?: ""
+                    when (viewModel.currentMode.value) {
+                        HomeMode.EVENTS -> {
+                            val filtered = viewModel.filterEvents(query)
+                            recyclerView.adapter = EventsAdapter(filtered)
+                        }
+
+                        HomeMode.SOCIETIES -> {
+                            val filtered = viewModel.filterSocieties(query)
+                            recyclerView.adapter =
+                                SocietyAdapter(filtered) { viewModel.loadSocieties() }
+                        }
+
+                        null -> {}
                     }
-                    HomeMode.SOCIETIES -> {
-                        val filtered = viewModel.filterSocieties(query)
-                        recyclerView.adapter = SocietyAdapter(filtered) { viewModel.loadSocieties() }
-                    }
-                    null -> {}
+                    return true
                 }
-                return true
-            }
-        })
+            })
 
         view.findViewById<Button>(R.id.events_button).setOnClickListener {
             viewModel.setMode(HomeMode.EVENTS)
@@ -110,6 +120,21 @@ class HomePageFragment : Fragment() {
         view.findViewById<Button>(R.id.societies_button).setOnClickListener {
             viewModel.setMode(HomeMode.SOCIETIES)
             viewModel.loadSocieties()
+        }
+
+        // Set up the  toggle for events
+        val membershipSwitch = view.findViewById<SwitchCompat>(R.id.membership_switch)
+        membershipSwitch.setOnCheckedChangeListener { _, isChecked ->
+            viewModel.setShowMemberEventsOnly(isChecked)
+            // Reload events with the new filter when in events mode
+            if (viewModel.currentMode.value == HomeMode.EVENTS) {
+                viewModel.loadEvents()
+            }
+        }
+
+        // Observe mode changes to show/hide the switch (only show for Events mode)
+        viewModel.currentMode.observe(viewLifecycleOwner) { mode ->
+            membershipSwitch.visibility = if (mode == HomeMode.EVENTS) View.VISIBLE else View.GONE
         }
     }
 

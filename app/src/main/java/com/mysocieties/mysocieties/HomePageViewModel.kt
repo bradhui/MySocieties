@@ -24,7 +24,14 @@ class HomePageViewModel : ViewModel() {
     private val _isEmptyMessage = MutableLiveData<Boolean>()
     val isEmptyMessage: LiveData<Boolean> = _isEmptyMessage
 
+    private val _showMemberEventsOnly = MutableLiveData(false)
+    val showMemberEventsOnly: LiveData<Boolean> = _showMemberEventsOnly
+
     private val currentUserId = "student1"
+
+    fun setShowMemberEventsOnly(show: Boolean) {
+        _showMemberEventsOnly.value = show
+    }
 
     fun setMode(mode: HomeMode) {
         _currentMode.value = mode
@@ -54,6 +61,7 @@ class HomePageViewModel : ViewModel() {
                                     val society = societyNode.getValue(Society::class.java) ?: continue
                                     society.societyId = societyId
 
+                                    // Only show societies user is NOT a member of
                                     if (!joinedSocieties.contains(societyId)) {
                                         society.isMember = false
                                         societiesList.add(society)
@@ -74,6 +82,7 @@ class HomePageViewModel : ViewModel() {
 
     fun loadEvents() {
         val db = FirebaseDatabase.getInstance().reference
+        val showMemberOnly = _showMemberEventsOnly.value ?: false
 
         // First, get the societies the user IS in
         db.child("socMemberships").addListenerForSingleValueEvent(object : ValueEventListener {
@@ -100,16 +109,20 @@ class HomePageViewModel : ViewModel() {
                             societyInfo[id] = name to category
                         }
 
-                        // Now load events (only from societies user is NOT in)
+                        // Now load events based on toggle
                         db.child("events").addListenerForSingleValueEvent(object : ValueEventListener {
                             override fun onDataChange(eventSnapshot: DataSnapshot) {
                                 val eventsList = mutableListOf<Event>()
 
                                 for (societyNode in eventSnapshot.children) {
                                     val societyId = societyNode.key ?: continue
+                                    val isMember = joinedSocieties.contains(societyId)
 
-                                    // Skip if user is a member of this society
-                                    if (joinedSocieties.contains(societyId)) continue
+                                    // Filter based on toggle:
+                                    // If showMemberOnly is true, show events from societies user IS a member of
+                                    // If showMemberOnly is false, show events from societies user is NOT a member of
+                                    if (showMemberOnly && !isMember) continue
+                                    if (!showMemberOnly && isMember) continue
 
                                     val (societyName, category) = societyInfo[societyId] ?: ("Unknown" to "Other")
 
