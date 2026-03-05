@@ -3,6 +3,7 @@ package com.mysocieties.mysocieties
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
 
 class MyProfileViewModel : ViewModel() {
@@ -13,11 +14,18 @@ class MyProfileViewModel : ViewModel() {
     private val _errorMessage = MutableLiveData<String?>()
     val errorMessage: LiveData<String?> = _errorMessage
 
-    private val currentUserId = "student1" // TODO: replace with real logged-in user id
-
     fun loadProfileName() {
-        val database = FirebaseDatabase.getInstance().reference
-        database.child("students").child(currentUserId).child("name")
+        val uid = FirebaseAuth.getInstance().currentUser?.uid
+
+        if (uid == null) {
+            _errorMessage.value = "No authenticated user found."
+            return
+        }
+
+        FirebaseDatabase.getInstance().reference
+            .child("users")
+            .child(uid)
+            .child("name")
             .get()
             .addOnSuccessListener { snapshot ->
                 val name = snapshot.getValue(String::class.java) ?: "Unknown User"
