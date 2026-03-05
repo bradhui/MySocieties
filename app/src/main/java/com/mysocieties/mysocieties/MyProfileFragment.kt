@@ -1,5 +1,6 @@
 package com.mysocieties.mysocieties
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
@@ -42,11 +43,13 @@ class MyProfileFragment : Fragment(R.layout.fragment_my_profile) {
             findNavController().navigate(R.id.action_myProfileFragment_to_helpFragment)
         }
 
-        // Log Out button — signs out of Firebase and returns to login screen
+        // Log Out: sign out of Firebase, go back to AuthActivity, clear back stack
         view.findViewById<Button>(R.id.button4).setOnClickListener {
             FirebaseAuth.getInstance().signOut()
             Toast.makeText(requireContext(), "Logged out successfully", Toast.LENGTH_SHORT).show()
-            findNavController().navigate(R.id.action_myProfileFragment_to_loginFragment)
+            val intent = Intent(requireContext(), AuthActivity::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            startActivity(intent)
         }
     }
 }

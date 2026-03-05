@@ -1,5 +1,6 @@
 package com.mysocieties.mysocieties
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -24,7 +25,7 @@ class RegisterFragment : Fragment() {
     private lateinit var passwordEditText: EditText
     private lateinit var confirmPasswordEditText: EditText
     private lateinit var registerButton: Button
-    private lateinit var backToLoginText: Button
+    private lateinit var backToLoginButton: Button
     private lateinit var progressBar: ProgressBar
 
     override fun onCreateView(
@@ -45,7 +46,7 @@ class RegisterFragment : Fragment() {
         passwordEditText = view.findViewById(R.id.editTextPassword)
         confirmPasswordEditText = view.findViewById(R.id.editTextConfirmPassword)
         registerButton = view.findViewById(R.id.buttonRegister)
-        backToLoginText = view.findViewById(R.id.buttonBackToLogin)
+        backToLoginButton = view.findViewById(R.id.buttonBackToLogin)
         progressBar = view.findViewById(R.id.progressBar)
 
         viewModel.registerState.observe(viewLifecycleOwner) { state ->
@@ -58,7 +59,10 @@ class RegisterFragment : Fragment() {
                     progressBar.visibility = View.GONE
                     registerButton.isEnabled = true
                     Toast.makeText(requireContext(), "Account created successfully!", Toast.LENGTH_SHORT).show()
-                    findNavController().navigate(R.id.action_registerFragment_to_homePageFragment)
+                    // Launch MainActivity and close AuthActivity entirely
+                    val intent = Intent(requireContext(), MainActivity::class.java)
+                    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                    startActivity(intent)
                 }
                 is RegisterViewModel.RegisterState.Error -> {
                     progressBar.visibility = View.GONE
@@ -87,15 +91,12 @@ class RegisterFragment : Fragment() {
             if (course.isEmpty()) { courseEditText.error = "Course is required"; return@setOnClickListener }
             if (year.isEmpty()) { yearEditText.error = "Year is required"; return@setOnClickListener }
             if (password.isEmpty()) { passwordEditText.error = "Password is required"; return@setOnClickListener }
-            if (password != confirmPassword) {
-                confirmPasswordEditText.error = "Passwords do not match"
-                return@setOnClickListener
-            }
+            if (password != confirmPassword) { confirmPasswordEditText.error = "Passwords do not match"; return@setOnClickListener }
 
             viewModel.register(email, password, name, username, course, year)
         }
 
-        backToLoginText.setOnClickListener {
+        backToLoginButton.setOnClickListener {
             findNavController().popBackStack()
         }
     }

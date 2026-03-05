@@ -1,5 +1,6 @@
 package com.mysocieties.mysocieties
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -39,10 +40,6 @@ class LoginFragment : Fragment() {
         registerTextView = view.findViewById(R.id.textViewRegister)
         progressBar = view.findViewById(R.id.progressBar)
 
-        // Auto-authenticate: if the user is already signed in, skip login
-        viewModel.checkCurrentUser()
-
-        // Observe login state
         viewModel.loginState.observe(viewLifecycleOwner) { state ->
             when (state) {
                 is LoginViewModel.LoginState.Loading -> {
@@ -52,7 +49,10 @@ class LoginFragment : Fragment() {
                 is LoginViewModel.LoginState.Success -> {
                     progressBar.visibility = View.GONE
                     loginButton.isEnabled = true
-                    findNavController().navigate(R.id.action_loginFragment_to_homePageFragment)
+                    // Launch MainActivity and close AuthActivity entirely
+                    val intent = Intent(requireContext(), MainActivity::class.java)
+                    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                    startActivity(intent)
                 }
                 is LoginViewModel.LoginState.Error -> {
                     progressBar.visibility = View.GONE
@@ -69,20 +69,11 @@ class LoginFragment : Fragment() {
         loginButton.setOnClickListener {
             val email = emailEditText.text.toString().trim()
             val password = passwordEditText.text.toString().trim()
-
-            if (email.isEmpty()) {
-                emailEditText.error = "Email is required"
-                return@setOnClickListener
-            }
-            if (password.isEmpty()) {
-                passwordEditText.error = "Password is required"
-                return@setOnClickListener
-            }
-
+            if (email.isEmpty()) { emailEditText.error = "Email is required"; return@setOnClickListener }
+            if (password.isEmpty()) { passwordEditText.error = "Password is required"; return@setOnClickListener }
             viewModel.signIn(email, password)
         }
 
-        // Navigate to registration screen
         registerTextView.setOnClickListener {
             findNavController().navigate(R.id.action_loginFragment_to_registerFragment)
         }

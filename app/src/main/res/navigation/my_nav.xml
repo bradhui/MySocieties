@@ -3,34 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/my_nav"
-    app:startDestination="@id/loginFragment">
-
-    <fragment
-        android:id="@+id/loginFragment"
-        android:name="com.mysocieties.mysocieties.LoginFragment"
-        android:label="Login"
-        tools:layout="@layout/fragment_login">
-        <action
-            android:id="@+id/action_loginFragment_to_homePageFragment"
-            app:destination="@id/homePageFragment"
-            app:popUpTo="@id/loginFragment"
-            app:popUpToInclusive="true" />
-        <action
-            android:id="@+id/action_loginFragment_to_registerFragment"
-            app:destination="@id/registerFragment" />
-    </fragment>
-
-    <fragment
-        android:id="@+id/registerFragment"
-        android:name="com.mysocieties.mysocieties.RegisterFragment"
-        android:label="Register"
-        tools:layout="@layout/fragment_register">
-        <action
-            android:id="@+id/action_registerFragment_to_homePageFragment"
-            app:destination="@id/homePageFragment"
-            app:popUpTo="@id/my_nav"
-            app:popUpToInclusive="true" />
-    </fragment>
+    app:startDestination="@id/homePageFragment">
 
     <fragment
         android:id="@+id/homePageFragment"
@@ -78,11 +51,6 @@
         <action
             android:id="@+id/action_myProfileFragment_to_helpFragment"
             app:destination="@id/helpFragment" />
-        <action
-            android:id="@+id/action_myProfileFragment_to_loginFragment"
-            app:destination="@id/loginFragment"
-            app:popUpTo="@id/my_nav"
-            app:popUpToInclusive="true" />
     </fragment>
     <fragment
         android:id="@+id/addEventFragment"
