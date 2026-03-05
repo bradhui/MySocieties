@@ -8,6 +8,7 @@ import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
+import com.google.firebase.auth.FirebaseAuth
 
 class MyProfileFragment : Fragment(R.layout.fragment_my_profile) {
 
@@ -39,6 +40,13 @@ class MyProfileFragment : Fragment(R.layout.fragment_my_profile) {
         }
         view.findViewById<Button>(R.id.helpButton).setOnClickListener {
             findNavController().navigate(R.id.action_myProfileFragment_to_helpFragment)
+        }
+
+        // Log Out button — signs out of Firebase and returns to login screen
+        view.findViewById<Button>(R.id.button4).setOnClickListener {
+            FirebaseAuth.getInstance().signOut()
+            Toast.makeText(requireContext(), "Logged out successfully", Toast.LENGTH_SHORT).show()
+            findNavController().navigate(R.id.action_myProfileFragment_to_loginFragment)
         }
     }
 }
