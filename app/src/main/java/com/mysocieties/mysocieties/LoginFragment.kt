@@ -52,8 +52,8 @@ class LoginFragment : Fragment() {
                 is LoginViewModel.LoginState.Success -> {
                     progressBar.visibility = View.GONE
                     loginButton.isEnabled = true
-                    // Navigate to home page on successful login
-                    findNavController().navigate(R.id.homePageFragment)
+                    // Use action ID so popUpToInclusive removes loginFragment from back stack
+                    findNavController().navigate(R.id.action_loginFragment_to_homePageFragment)
                 }
                 is LoginViewModel.LoginState.Error -> {
                     progressBar.visibility = View.GONE
