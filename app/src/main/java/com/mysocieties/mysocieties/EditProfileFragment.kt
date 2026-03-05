@@ -24,6 +24,21 @@ class EditProfileFragment : Fragment(R.layout.fragment_edit_profile) {
         val yearEditText = view.findViewById<EditText>(R.id.editYear)
         val saveButton = view.findViewById<Button>(R.id.saveButton)
 
+        // Load user data
+        viewModel.loadProfile()
+
+        // Observe user data
+        viewModel.currentUser.observe(viewLifecycleOwner) { user ->
+            user?.let {
+                fullnameEditText.setText(it.name)
+                usernameEditText.setText(it.username)
+                emailEditText.setText(it.email)
+                courseEditText.setText(it.course)
+                yearEditText.setText(it.year)
+                // Note: Password usually shouldn't be prefilled
+            }
+        }
+
         viewModel.saveSuccess.observe(viewLifecycleOwner) { success ->
             if (success) {
                 Toast.makeText(requireContext(), "Profile updated!", Toast.LENGTH_SHORT).show()
