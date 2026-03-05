@@ -26,8 +26,7 @@ class MyChatsAdapter(private val societies: List<Society>) :
         val category: TextView = view.findViewById(R.id.society_category)
         val description: TextView = view.findViewById(R.id.society_description)
         val logo: ImageView = view.findViewById(R.id.society_logo)
-        val join_leave_Button: Button = view.findViewById(R.id.button1)
-        val view_society_Button: Button = view.findViewById(R.id.groupchatButton)
+        val view_groupchat: Button = view.findViewById(R.id.groupchatButton)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): GroupchatViewHolder {
@@ -46,55 +45,13 @@ class MyChatsAdapter(private val societies: List<Society>) :
         holder.category.text = "Category: ${society.category}"
         holder.description.text = "Description: ${society.description}"
         holder.logo.setImageResource(R.drawable.event_logo_placeholder)
-        holder.view_society_Button.text = "Groupchat"
-
-        if (society.isMember) {
-            holder.join_leave_Button.text = "Leave"
-            holder.join_leave_Button.setBackgroundColor(Color.parseColor("#FF0000"))
-        } else {
-            holder.join_leave_Button.text = "Join"
-            holder.join_leave_Button.setBackgroundColor(Color.parseColor("#0000FF"))
-        }
+        holder.view_groupchat.text = "Groupchat"
 
         holder.description.setOnClickListener {
             showPopup(context, "Description", society.description)
         }
 
-        holder.join_leave_Button.setOnClickListener {
-            val database = FirebaseDatabase.getInstance().reference
-            val currentUserId = "student1" // TODO: Replace with actual logged-in user ID
-
-            if (society.isMember) {
-                // Leave society
-                database.child("socMemberships").child(society.societyId).child(currentUserId)
-                    .removeValue()
-                    .addOnSuccessListener {
-                        Toast.makeText(context, "Left ${society.name}", Toast.LENGTH_SHORT).show()
-                        society.isMember = false
-                        notifyItemChanged(position)
-                    }
-                    .addOnFailureListener { e ->
-                        Toast.makeText(context, "Failed to leave: ${e.message}", Toast.LENGTH_SHORT).show()
-                    }
-            } else {
-                // Join society
-                val membership = hashMapOf(
-                    "role" to "member"
-                )
-                database.child("socMemberships").child(society.societyId).child(currentUserId)
-                    .setValue(membership)
-                    .addOnSuccessListener {
-                        Toast.makeText(context, "Joined ${society.name}", Toast.LENGTH_SHORT).show()
-                        society.isMember = true
-                        notifyItemChanged(position)
-                    }
-                    .addOnFailureListener { e ->
-                        Toast.makeText(context, "Failed to join: ${e.message}", Toast.LENGTH_SHORT).show()
-                    }
-            }
-        }
-
-        holder.view_society_Button.setOnClickListener {
+        holder.view_groupchat.setOnClickListener {
             val bundle = Bundle().apply {
                 putString("name", society.name)
                 putString("description", society.description)
@@ -108,9 +65,6 @@ class MyChatsAdapter(private val societies: List<Society>) :
             val navController = Navigation.findNavController(holder.itemView)
             navController.navigate(R.id.chatFragment, bundle)
         }
-
-
-
     }
 
     private fun showPopup(context: Context, title: String, fullText: String) {

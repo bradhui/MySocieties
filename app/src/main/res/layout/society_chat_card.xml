@@ -81,23 +81,23 @@
 
         <!-- BUTTON 1 (RIGHT) -->
         <Button
-            android:id="@+id/button1"
+            android:id="@+id/groupchatButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Join/Leave"
+            android:text="Groupchat"
             android:layout_marginEnd="8dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
 
-        <!-- BUTTON 2 (LEFT OF BUTTON 1) -->
+        <!-- BUTTON 2 (LEFT OF BUTTON 1)
         <Button
             android:id="@+id/groupchatButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="View"
+            android:text="Groupchat"
             android:layout_marginEnd="8dp"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/button1" />
+            app:layout_constraintEnd_toStartOf="@id/button1" />-->
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </androidx.cardview.widget.CardView>
