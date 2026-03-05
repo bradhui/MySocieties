@@ -1,8 +1,8 @@
 package com.mysocieties.mysocieties
 
 data class Message(
-    val id: String,
-    val text: String,
-    val isMine: Boolean,
-    val timestamp: Long = System.currentTimeMillis()
+    val senderId: String = "",
+    val senderName: String = "",
+    val text: String = "",
+    val timestamp: Long = 0
 )
