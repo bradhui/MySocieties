@@ -52,7 +52,6 @@ class LoginFragment : Fragment() {
                 is LoginViewModel.LoginState.Success -> {
                     progressBar.visibility = View.GONE
                     loginButton.isEnabled = true
-                    // Use action ID so popUpToInclusive removes loginFragment from back stack
                     findNavController().navigate(R.id.action_loginFragment_to_homePageFragment)
                 }
                 is LoginViewModel.LoginState.Error -> {
@@ -83,9 +82,9 @@ class LoginFragment : Fragment() {
             viewModel.signIn(email, password)
         }
 
+        // Navigate to registration screen
         registerTextView.setOnClickListener {
-            // Navigate to a registration screen if it exists, otherwise show a toast
-            Toast.makeText(requireContext(), "Registration coming soon!", Toast.LENGTH_SHORT).show()
+            findNavController().navigate(R.id.action_loginFragment_to_registerFragment)
         }
     }
 }

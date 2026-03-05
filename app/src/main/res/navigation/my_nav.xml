@@ -15,6 +15,21 @@
             app:destination="@id/homePageFragment"
             app:popUpTo="@id/loginFragment"
             app:popUpToInclusive="true" />
+        <action
+            android:id="@+id/action_loginFragment_to_registerFragment"
+            app:destination="@id/registerFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/registerFragment"
+        android:name="com.mysocieties.mysocieties.RegisterFragment"
+        android:label="Register"
+        tools:layout="@layout/fragment_register">
+        <action
+            android:id="@+id/action_registerFragment_to_homePageFragment"
+            app:destination="@id/homePageFragment"
+            app:popUpTo="@id/my_nav"
+            app:popUpToInclusive="true" />
     </fragment>
 
     <fragment
@@ -74,19 +89,16 @@
         android:name="com.mysocieties.mysocieties.AddEventFragment"
         android:label="Add Event"
         tools:layout="@layout/fragment_add_event" />
-
     <fragment
         android:id="@+id/societyPageFragment"
         android:name="com.mysocieties.mysocieties.SocietyPageFragment"
         android:label="Society Page"
         tools:layout="@layout/fragment_society_page">
-
         <argument android:name="name" app:argType="string" />
         <argument android:name="description" app:argType="string" />
         <argument android:name="category" app:argType="string" />
         <argument android:name="members" app:argType="integer" />
         <argument android:name="links" app:argType="string" />
-
     </fragment>
     <fragment
         android:id="@+id/editProfileFragment"
