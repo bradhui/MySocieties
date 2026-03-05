@@ -61,6 +61,7 @@ dependencies {
     implementation(libs.androidx.navigation.fragment.ktx)
     implementation(libs.androidx.navigation.ui.ktx)
     implementation(libs.firebase.database)
+    implementation("com.google.firebase:firebase-auth-ktx:22.3.1")
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.activity)
     implementation(libs.material.calendarview) {

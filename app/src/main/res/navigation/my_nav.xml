@@ -3,7 +3,20 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/my_nav"
-    app:startDestination="@id/homePageFragment">
+    app:startDestination="@id/loginFragment">
+
+    <fragment
+        android:id="@+id/loginFragment"
+        android:name="com.mysocieties.mysocieties.LoginFragment"
+        android:label="Login"
+        tools:layout="@layout/fragment_login">
+        <action
+            android:id="@+id/action_loginFragment_to_homePageFragment"
+            app:destination="@id/homePageFragment"
+            app:popUpTo="@id/loginFragment"
+            app:popUpToInclusive="true" />
+    </fragment>
+
     <fragment
         android:id="@+id/homePageFragment"
         android:name="com.mysocieties.mysocieties.HomePageFragment"
@@ -69,7 +82,6 @@
         <argument android:name="members" app:argType="integer" />
         <argument android:name="links" app:argType="string" />
 
-
     </fragment>
     <fragment
         android:id="@+id/editProfileFragment"
@@ -90,6 +102,5 @@
         android:id="@+id/chatFragment"
         android:name="com.mysocieties.mysocieties.ChatFragment"
         android:label="ChatFragment" />
-
 
 </navigation>
