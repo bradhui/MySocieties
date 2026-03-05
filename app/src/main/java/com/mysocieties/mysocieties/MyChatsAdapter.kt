@@ -17,8 +17,11 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.database.FirebaseDatabase
 
 // Adapter class for RecyclerView
-class MyChatsAdapter(private val societies: List<Society>) :
+class MyChatsAdapter(
+    private val societies: List<Society>) :
     RecyclerView.Adapter<MyChatsAdapter.GroupchatViewHolder>() {
+
+
 
     // ViewHolder class holds references to the views in each society card
     class GroupchatViewHolder(view: View) : RecyclerView.ViewHolder(view) {
@@ -52,6 +55,7 @@ class MyChatsAdapter(private val societies: List<Society>) :
         }
 
         holder.view_groupchat.setOnClickListener {
+
             val bundle = Bundle().apply {
                 putString("name", society.name)
                 putString("description", society.description)

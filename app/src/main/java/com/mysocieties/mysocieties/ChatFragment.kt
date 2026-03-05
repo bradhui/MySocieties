@@ -1,20 +1,27 @@
 package com.mysocieties.mysocieties
 
 import android.os.Bundle
+import android.util.Log
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
-import androidx.fragment.app.viewModels
+import android.widget.TextView
+//import androidx.fragment.app.viewModels
+import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
+//import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+//import com.google.firebase.auth.FirebaseAuth
 
 class ChatFragment : Fragment() {
-
-    private val viewModel: ChatViewModel by viewModels()
+    //private var societyId: String? = null
+    private lateinit var viewModel: ChatViewModel //by viewModels()
     private lateinit var adapter: ChatAdapter
+    private lateinit var currentUserId: String
+    private lateinit var currentUserName: String
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -26,30 +33,56 @@ class ChatFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val rv = view.findViewById<RecyclerView>(R.id.rvMessages)
-        val et = view.findViewById<EditText>(R.id.etMessage)
-        val btn = view.findViewById<Button>(R.id.btnSend)
+        val MyChats = view.findViewById<TextView>(R.id.MyChats)
+        val recyclerView = view.findViewById<RecyclerView>(R.id.rvMessages)
+        val editText = view.findViewById<EditText>(R.id.etMessage)
+        val button = view.findViewById<Button>(R.id.btnSend)
 
-        rv.layoutManager = LinearLayoutManager(requireContext())
+        val societyId = arguments?.getString("societyId") ?: return
+        val societyName = arguments?.getString("name")?: "Society"
+
+        MyChats.text = societyName
+
+        //currentUserId = FirebaseAuth.getInstance().uid ?: "unknownUser"
+        currentUserId = "student1"
+        currentUserName = "My Name"
+        adapter = ChatAdapter(mutableListOf(), currentUserId)
+        recyclerView.adapter = adapter
+        recyclerView.layoutManager = LinearLayoutManager(requireContext())
+
+
+
+        viewModel = ViewModelProvider(this)[ChatViewModel::class.java]
+        viewModel.initChat(societyId)
+
+
+
+        //societyId = arguments?.getString("societyId")
+        //Log.d("CHAT", "Society ID: $societyId")
+        /*
+        recyclerView.layoutManager = LinearLayoutManager(requireContext())
         adapter = ChatAdapter()
-        rv.adapter = adapter
+        recyclerView.adapter = adapter
+        */
 
         viewModel.messages.observe(viewLifecycleOwner) { messages ->
-            adapter.submitList(messages.toList())
-            scrollToBottom(rv)
+            Log.d("ChatFragment", "Messages size: ${messages.size}")
+
+            adapter.updateMessages(messages.toMutableList())
+            if(messages.isNotEmpty())
+                recyclerView.scrollToPosition(messages.size-1)
         }
 
-        btn.setOnClickListener {
-            val text = et.text?.toString()?.trim().orEmpty()
-            if (text.isNotBlank()) {
-                viewModel.sendMessage(text)
-                et.setText("")
+        button.setOnClickListener {
+            val text = editText.text.toString()
+            //val text = editText.text?.toString()?.trim().orEmpty()
+            if (text.isNotEmpty()) {
+                viewModel.sendMessage(
+                    senderId =currentUserId,
+                    senderName = currentUserName,
+                    text = text)
+                editText.setText("")
             }
         }
-    }
-
-    private fun scrollToBottom(rv: RecyclerView) {
-        val last = adapter.itemCount - 1
-        if (last >= 0) rv.scrollToPosition(last)
     }
 }
