@@ -1,6 +1,7 @@
 package com.mysocieties.mysocieties
 
 import android.os.Bundle
+import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
@@ -19,12 +20,18 @@ class MainActivity : AppCompatActivity() {
         val bottomNavigationView = findViewById<BottomNavigationView>(R.id.bottomNavigationView)
         bottomNavigationView.setupWithNavController(navController)
 
+        // Hide bottom nav on login screen, show it everywhere else
+        navController.addOnDestinationChangedListener { _, destination, _ ->
+            if (destination.id == R.id.loginFragment) {
+                bottomNavigationView.visibility = View.GONE
+            } else {
+                bottomNavigationView.visibility = View.VISIBLE
+            }
+        }
+
         // Clear back stack when switching between bottom nav items
         bottomNavigationView.setOnItemSelectedListener { item ->
-            // Pop everything off the back stack
             navController.popBackStack(navController.graph.startDestinationId, false)
-
-            // Navigate to the selected destination
             navController.navigate(item.itemId)
             true
         }
