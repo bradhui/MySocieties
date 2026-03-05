@@ -25,11 +25,41 @@ class MyEventsViewModel : ViewModel() {
     private val _isEmptyMessage = MutableLiveData<Boolean>()
     val isEmptyMessage: LiveData<Boolean> = _isEmptyMessage
 
+    private val _isCommitteeMember = MutableLiveData<Boolean>()
+    val isCommitteeMember: LiveData<Boolean> = _isCommitteeMember
+
     private val dateFormats = listOf(
         SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()),
         SimpleDateFormat("d/M/yyyy", Locale.getDefault()),
         SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
     ).onEach { it.isLenient = false }
+
+    private val timeFormats = listOf(
+        SimpleDateFormat("HH:mm", Locale.getDefault()),
+        SimpleDateFormat("H:mm", Locale.getDefault())
+    ).onEach { it.isLenient = false }
+
+    fun checkIfCommitteeMember(userId: String) {
+        val database = FirebaseDatabase.getInstance().reference
+
+        database.child("socMemberships").addListenerForSingleValueEvent(object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                var isCommittee = false
+                for (societySnapshot in snapshot.children) {
+                    val role = societySnapshot.child(userId).child("role").getValue(String::class.java)
+                    if (role == "committee") {
+                        isCommittee = true
+                        break
+                    }
+                }
+                _isCommitteeMember.value = isCommittee
+            }
+
+            override fun onCancelled(error: DatabaseError) {
+                _isCommitteeMember.value = false
+            }
+        })
+    }
 
     fun loadEventsFromFirebase(whenFormat: String, whereFormat: String) {
         val database = FirebaseDatabase.getInstance().reference
@@ -52,6 +82,7 @@ class MyEventsViewModel : ViewModel() {
                             val societyName = societyMap[societyId] ?: "Unknown Society"
 
                             for (eventNode in societyNode.children) {
+                                val eventId = eventNode.key ?: continue
                                 val title = eventNode.child("title").getValue(String::class.java) ?: ""
                                 val eventInfo = eventNode.child("eventinfo").getValue(String::class.java) ?: ""
                                 val location = eventNode.child("location").getValue(String::class.java) ?: ""
@@ -59,6 +90,8 @@ class MyEventsViewModel : ViewModel() {
                                 val time = eventNode.child("time").getValue(String::class.java) ?: ""
 
                                 val event = Event(
+                                    eventId = eventId,
+                                    societyId = societyId,
                                     eventTitle = title,
                                     society = societyName,
                                     eventDate = String.format(Locale.getDefault(), whenFormat, date, time),
@@ -97,11 +130,16 @@ class MyEventsViewModel : ViewModel() {
             set(Calendar.MILLISECOND, 0)
         }
 
-        return events.filter { ev ->
-            val dateStr = extractDateOnly(ev.eventDate)
-            val evCal = parseDateToCalendar(dateStr) ?: return@filter false
-            sameDay(evCal, selected)
-        }
+        val now = System.currentTimeMillis()
+        return events
+            .filter { ev ->
+                val dateStr = extractDateOnly(ev.eventDate)
+                val evCal = parseDateToCalendar(dateStr) ?: return@filter false
+                sameDay(evCal, selected)
+            }
+            .sortedBy { ev ->
+                kotlin.math.abs(parseEventDateTime(ev.eventDate) - now)
+            }
     }
 
     fun getDaysWithEvents(): List<DayMarker> {
@@ -148,6 +186,35 @@ class MyEventsViewModel : ViewModel() {
             .firstOrNull()
             ?.trim()
             ?: ""
+    }
+
+    private fun extractTimeOnly(eventDateField: String): String {
+        return eventDateField
+            .removePrefix("When:")
+            .trim()
+            .split(" at ")
+            .getOrNull(1)
+            ?.trim()
+            ?: ""
+    }
+
+    private fun parseEventDateTime(eventDateField: String): Long {
+        val dateStr = extractDateOnly(eventDateField)
+        val timeStr = extractTimeOnly(eventDateField)
+        val dateCal = parseDateToCalendar(dateStr) ?: return Long.MAX_VALUE
+        if (timeStr.isEmpty()) return dateCal.timeInMillis
+        for (fmt in timeFormats) {
+            try {
+                val t = fmt.parse(timeStr) ?: continue
+                val timeCal = Calendar.getInstance().apply { time = t }
+                dateCal.set(Calendar.HOUR_OF_DAY, timeCal.get(Calendar.HOUR_OF_DAY))
+                dateCal.set(Calendar.MINUTE, timeCal.get(Calendar.MINUTE))
+                dateCal.set(Calendar.SECOND, 0)
+                dateCal.set(Calendar.MILLISECOND, 0)
+                return dateCal.timeInMillis
+            } catch (_: ParseException) {}
+        }
+        return dateCal.timeInMillis
     }
 
     private fun parseDateToCalendar(dateStr: String): Calendar? {

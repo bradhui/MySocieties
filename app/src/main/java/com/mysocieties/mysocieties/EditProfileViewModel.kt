@@ -13,7 +13,23 @@ class EditProfileViewModel : ViewModel() {
     private val _errorMessage = MutableLiveData<String?>()
     val errorMessage: LiveData<String?> = _errorMessage
 
+    private val _currentUser = MutableLiveData<User?>()
+    val currentUser: LiveData<User?> = _currentUser
+
     private val currentUserId = "student1" // TODO: replace with real logged-in user id
+
+    fun loadProfile() {
+        val database = FirebaseDatabase.getInstance().reference
+        database.child("students").child(currentUserId)
+            .get()
+            .addOnSuccessListener { snapshot ->
+                val user = snapshot.getValue(User::class.java)
+                _currentUser.value = user
+            }
+            .addOnFailureListener { e ->
+                _errorMessage.value = "Error loading profile: ${e.message}"
+            }
+    }
 
     fun saveProfile(username: String, email: String, fullname: String, course: String, year: String) {
         val updatedUser = User(

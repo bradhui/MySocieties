@@ -1,6 +1,8 @@
 package com.mysocieties.mysocieties
 
 data class Event(
+    val eventId: String = "",
+    val societyId: String = "",
     val eventTitle: String = "",
     val society: String = "",
     val eventDate: String = "",
