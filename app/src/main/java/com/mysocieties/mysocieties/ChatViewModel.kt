@@ -17,9 +17,7 @@ class ChatViewModel : ViewModel() {
     //points to socMessages/<societyId>
     private lateinit var messagesRef: DatabaseReference
 
-    private val messagesList = mutableListOf(
-        Message(senderId = "1", text = "Hello", senderName = "Person1"),
-        Message(senderId = "2", text = "Hey", senderName = "Person2"))
+    private val messagesList = mutableListOf<Message>()
 
     private val _messages = MutableLiveData<List<Message>>(messagesList.toList())
     val messages: LiveData<List<Message>> = _messages
