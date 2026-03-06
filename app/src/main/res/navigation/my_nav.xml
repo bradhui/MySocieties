@@ -4,6 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/my_nav"
     app:startDestination="@id/homePageFragment">
+
     <fragment
         android:id="@+id/homePageFragment"
         android:name="com.mysocieties.mysocieties.HomePageFragment"
@@ -56,20 +57,16 @@
         android:name="com.mysocieties.mysocieties.AddEventFragment"
         android:label="Add Event"
         tools:layout="@layout/fragment_add_event" />
-
     <fragment
         android:id="@+id/societyPageFragment"
         android:name="com.mysocieties.mysocieties.SocietyPageFragment"
         android:label="Society Page"
         tools:layout="@layout/fragment_society_page">
-
         <argument android:name="name" app:argType="string" />
         <argument android:name="description" app:argType="string" />
         <argument android:name="category" app:argType="string" />
         <argument android:name="members" app:argType="integer" />
         <argument android:name="links" app:argType="string" />
-
-
     </fragment>
     <fragment
         android:id="@+id/editProfileFragment"
@@ -90,6 +87,5 @@
         android:id="@+id/chatFragment"
         android:name="com.mysocieties.mysocieties.ChatFragment"
         android:label="ChatFragment" />
-
 
 </navigation>

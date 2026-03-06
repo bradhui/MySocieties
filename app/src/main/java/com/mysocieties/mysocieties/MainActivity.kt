@@ -41,10 +41,7 @@ class MainActivity : AppCompatActivity() {
 
         // Clear back stack when switching between bottom nav items
         bottomNavigationView.setOnItemSelectedListener { item ->
-            // Pop everything off the back stack
             navController.popBackStack(navController.graph.startDestinationId, false)
-
-            // Navigate to the selected destination
             navController.navigate(item.itemId)
             true
         }

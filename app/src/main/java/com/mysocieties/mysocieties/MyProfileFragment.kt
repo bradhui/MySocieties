@@ -1,5 +1,6 @@
 package com.mysocieties.mysocieties
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
@@ -8,6 +9,7 @@ import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
+import com.google.firebase.auth.FirebaseAuth
 
 class MyProfileFragment : Fragment(R.layout.fragment_my_profile) {
 
@@ -39,6 +41,15 @@ class MyProfileFragment : Fragment(R.layout.fragment_my_profile) {
         }
         view.findViewById<Button>(R.id.helpButton).setOnClickListener {
             findNavController().navigate(R.id.action_myProfileFragment_to_helpFragment)
+        }
+
+        // Log Out: sign out of Firebase, go back to AuthActivity, clear back stack
+        view.findViewById<Button>(R.id.button4).setOnClickListener {
+            FirebaseAuth.getInstance().signOut()
+            Toast.makeText(requireContext(), "Logged out successfully", Toast.LENGTH_SHORT).show()
+            val intent = Intent(requireContext(), AuthActivity::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            startActivity(intent)
         }
     }
 }
