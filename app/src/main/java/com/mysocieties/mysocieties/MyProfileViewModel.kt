@@ -13,7 +13,7 @@ class MyProfileViewModel : ViewModel() {
     private val _errorMessage = MutableLiveData<String?>()
     val errorMessage: LiveData<String?> = _errorMessage
 
-    private val currentUserId = "student1" // TODO: replace with real logged-in user id
+    private val currentUserId = "B2z9Zuem0GUBbJxyFazGEkt9pGD2" // TODO: replace with real logged-in user id
 
     fun loadProfileName() {
         val database = FirebaseDatabase.getInstance().reference
