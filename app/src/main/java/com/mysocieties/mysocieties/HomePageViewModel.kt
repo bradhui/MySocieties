@@ -84,73 +84,93 @@ class HomePageViewModel : ViewModel() {
         val db = FirebaseDatabase.getInstance().reference
         val showMemberOnly = _showMemberEventsOnly.value ?: false
 
-        // First, get the societies the user IS in
-        db.child("socMemberships").addListenerForSingleValueEvent(object : ValueEventListener {
-            override fun onDataChange(membershipSnapshot: DataSnapshot) {
-                val joinedSocieties = mutableSetOf<String>()
+        // First, get the events the user is already attending
+        db.child("eventAttendance").addListenerForSingleValueEvent(object : ValueEventListener {
+            override fun onDataChange(attendanceSnapshot: DataSnapshot) {
+                val attendingEventIds = mutableSetOf<String>()
 
-                for (societyNode in membershipSnapshot.children) {
-                    val societyId = societyNode.key ?: continue
-                    if (societyNode.hasChild(currentUserId)) {
-                        joinedSocieties.add(societyId)
+                for (eventNode in attendanceSnapshot.children) {
+                    val eventId = eventNode.key ?: continue
+                    if (eventNode.hasChild(currentUserId)) {
+                        attendingEventIds.add(eventId)
                     }
                 }
 
-                // Load societies (to get category + name)
-                db.child("societies").addListenerForSingleValueEvent(object : ValueEventListener {
-                    override fun onDataChange(socSnapshot: DataSnapshot) {
-                        val societyInfo = mutableMapOf<String, Pair<String, String>>()
-                        // id -> (name, category)
+                // Get the societies the user IS in
+                db.child("socMemberships").addListenerForSingleValueEvent(object : ValueEventListener {
+                    override fun onDataChange(membershipSnapshot: DataSnapshot) {
+                        val joinedSocieties = mutableSetOf<String>()
 
-                        for (soc in socSnapshot.children) {
-                            val id = soc.key ?: continue
-                            val name = soc.child("name").getValue(String::class.java) ?: "Unknown"
-                            val category = soc.child("category").getValue(String::class.java) ?: "Other"
-                            societyInfo[id] = name to category
+                        for (societyNode in membershipSnapshot.children) {
+                            val societyId = societyNode.key ?: continue
+                            if (societyNode.hasChild(currentUserId)) {
+                                joinedSocieties.add(societyId)
+                            }
                         }
 
-                        // Now load events based on toggle
-                        db.child("events").addListenerForSingleValueEvent(object : ValueEventListener {
-                            override fun onDataChange(eventSnapshot: DataSnapshot) {
-                                val eventsList = mutableListOf<Event>()
+                        // Load societies (to get category + name)
+                        db.child("societies").addListenerForSingleValueEvent(object : ValueEventListener {
+                            override fun onDataChange(socSnapshot: DataSnapshot) {
+                                val societyInfo = mutableMapOf<String, Pair<String, String>>()
+                                // id -> (name, category)
 
-                                for (societyNode in eventSnapshot.children) {
-                                    val societyId = societyNode.key ?: continue
-                                    val isMember = joinedSocieties.contains(societyId)
-
-                                    // Filter based on toggle:
-                                    // If showMemberOnly is true, show events from societies user IS a member of
-                                    // If showMemberOnly is false, show events from societies user is NOT a member of
-                                    if (showMemberOnly && !isMember) continue
-                                    if (!showMemberOnly && isMember) continue
-
-                                    val (societyName, category) = societyInfo[societyId] ?: ("Unknown" to "Other")
-
-                                    for (eventNode in societyNode.children) {
-                                        val eventId = eventNode.key ?: continue
-                                        val title = eventNode.child("title").getValue(String::class.java) ?: ""
-                                        val info = eventNode.child("eventinfo").getValue(String::class.java) ?: ""
-                                        val location = eventNode.child("location").getValue(String::class.java) ?: ""
-                                        val date = eventNode.child("date").getValue(String::class.java) ?: ""
-                                        val time = eventNode.child("time").getValue(String::class.java) ?: ""
-
-                                        eventsList.add(
-                                            Event(
-                                                eventId = eventId,
-                                                societyId = societyId,
-                                                eventTitle = title,
-                                                society = societyName,
-                                                eventDate = "When: $date at $time",
-                                                eventLocation = "Where: $location",
-                                                eventInfo = info,
-                                                category = category
-                                            )
-                                        )
-                                    }
+                                for (soc in socSnapshot.children) {
+                                    val id = soc.key ?: continue
+                                    val name = soc.child("name").getValue(String::class.java) ?: "Unknown"
+                                    val category = soc.child("category").getValue(String::class.java) ?: "Other"
+                                    societyInfo[id] = name to category
                                 }
 
-                                _events.value = eventsList
-                                _isEmptyMessage.value = eventsList.isEmpty()
+                                // Now load events based on toggle
+                                db.child("events").addListenerForSingleValueEvent(object : ValueEventListener {
+                                    override fun onDataChange(eventSnapshot: DataSnapshot) {
+                                        val eventsList = mutableListOf<Event>()
+
+                                        for (societyNode in eventSnapshot.children) {
+                                            val societyId = societyNode.key ?: continue
+                                            val isMember = joinedSocieties.contains(societyId)
+
+                                            // Filter based on toggle:
+                                            // If showMemberOnly is true, show events from societies user IS a member of
+                                            // If showMemberOnly is false, show events from societies user is NOT a member of
+                                            if (showMemberOnly && !isMember) continue
+                                            if (!showMemberOnly && isMember) continue
+
+                                            val (societyName, category) = societyInfo[societyId] ?: ("Unknown" to "Other")
+
+                                            for (eventNode in societyNode.children) {
+                                                val eventId = eventNode.key ?: continue
+
+                                                // Skip events the user is already attending
+                                                if (attendingEventIds.contains(eventId)) continue
+
+                                                val title = eventNode.child("title").getValue(String::class.java) ?: ""
+                                                val info = eventNode.child("eventinfo").getValue(String::class.java) ?: ""
+                                                val location = eventNode.child("location").getValue(String::class.java) ?: ""
+                                                val date = eventNode.child("date").getValue(String::class.java) ?: ""
+                                                val time = eventNode.child("time").getValue(String::class.java) ?: ""
+
+                                                eventsList.add(
+                                                    Event(
+                                                        eventId = eventId,
+                                                        societyId = societyId,
+                                                        eventTitle = title,
+                                                        society = societyName,
+                                                        eventDate = "When: $date at $time",
+                                                        eventLocation = "Where: $location",
+                                                        eventInfo = info,
+                                                        category = category
+                                                    )
+                                                )
+                                            }
+                                        }
+
+                                        _events.value = eventsList
+                                        _isEmptyMessage.value = eventsList.isEmpty()
+                                    }
+
+                                    override fun onCancelled(error: DatabaseError) {}
+                                })
                             }
 
                             override fun onCancelled(error: DatabaseError) {}

@@ -105,16 +105,16 @@
 
         <!-- SHOW INTEREST BUTTON -->
         <Button
-            android:id="@+id/show_interest_button"
+            android:id="@+id/attendance_button"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:layout_marginEnd="8dp"
-            android:text="Show Interest"
+            android:text="Attending/Not Attending"
             android:textColor="#FFFFFF"
-            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/whos_going_button"
-            app:layout_constraintBottom_toBottomOf="parent" />
+            app:layout_constraintStart_toStartOf="parent" />
 
         <!-- WHO'S GOING BUTTON -->
         <Button
@@ -123,7 +123,7 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="8dp"
             android:text="Who's Going"
-            app:layout_constraintStart_toEndOf="@id/show_interest_button"
+            app:layout_constraintStart_toEndOf="@id/attendance_button"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintBottom_toBottomOf="parent" />
 
