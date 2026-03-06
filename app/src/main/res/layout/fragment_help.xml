@@ -5,16 +5,136 @@
     android:layout_height="match_parent"
     tools:context=".HelpFragment">
 
+    <!-- Back Button -->
     <Button
         android:id="@+id/backButton2"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Back" />
+        android:text="Back"
+        android:layout_margin="16dp"
+        android:layout_gravity="top|start"/>
 
-    <TextView
-        android:id="@+id/textView7"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="TextView" />
+    <!-- Scrollable Help Content -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginTop="72dp">
+
+        <LinearLayout
+            android:orientation="vertical"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="16dp">
+
+            <!-- Page Title -->
+            <TextView
+                android:id="@+id/helpTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Help &amp; How to Use"
+                android:textSize="24sp"
+                android:textStyle="bold"
+                android:paddingBottom="16dp"/>
+
+            <!-- Discover Events Section -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Discover Events"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:paddingBottom="8dp"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Use the Discover Events page to browse upcoming events. Click an event to see full details including who is going. Join events to receive updates and notifications."
+                android:paddingBottom="16dp"/>
+
+            <!-- Discover Societies Section -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Discover Societies"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:paddingBottom="8dp"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Browse the list of university societies. Click a society to see its details, current members, and upcoming events. Join societies to add them to your personal list."
+                android:paddingBottom="16dp"/>
+
+            <!-- Calendar Section -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Calendar"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:paddingBottom="8dp"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="View the Calendar page to see all events happening this month for societies you have joined. Select a date to view events scheduled for that day."
+                android:paddingBottom="16dp"/>
+
+            <!-- My Societies Section -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="My Societies"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:paddingBottom="8dp"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="This page shows the societies you have joined. Manage your memberships and quickly access their events and chats."
+                android:paddingBottom="16dp"/>
+
+            <!-- My Chats Section -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="My Chats"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:paddingBottom="8dp"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="View and participate in group chats for each society you have joined. Coordinate with other members and discuss upcoming events."
+                android:paddingBottom="16dp"/>
+
+            <!-- My Profile Section -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="My Profile"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:paddingBottom="8dp"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Manage your personal information, update your profile picture, change app settings, and log out safely from your account."
+                android:paddingBottom="16dp"/>
+
+            <!-- Tips & Tricks Section -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Tips &amp; Tricks"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:paddingBottom="8dp"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="• Enable notifications to never miss an event.\n• Use the Calendar to quickly see all upcoming events for your societies.\n• Join group chats early to coordinate with other attendees.\n• Customize font size and dark mode in your profile settings for better readability.\n• Check 'My Societies' to see all societies you are part of and their events.\n• Tap on event details to see who is attending and get updates."
+                android:paddingBottom="16dp"/>
+
+        </LinearLayout>
+    </ScrollView>
 
 </FrameLayout>
