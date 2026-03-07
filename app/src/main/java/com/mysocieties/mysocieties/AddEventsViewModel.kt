@@ -25,7 +25,7 @@ class AddEventViewModel : ViewModel() {
     private val _addSuccess = MutableLiveData<Boolean>()
     val addSuccess: LiveData<Boolean> = _addSuccess
 
-    private val currentUserId = "student2" // TODO: Replace with actual logged-in user
+    private val currentUserId = SessionManager.userId // TODO: replace with real logged-in user id
 
     fun loadCommitteeSocieties() {
         val database = FirebaseDatabase.getInstance().reference

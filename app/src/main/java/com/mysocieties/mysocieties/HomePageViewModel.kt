@@ -27,7 +27,7 @@ class HomePageViewModel : ViewModel() {
     private val _showMemberEventsOnly = MutableLiveData(false)
     val showMemberEventsOnly: LiveData<Boolean> = _showMemberEventsOnly
 
-    private val currentUserId = "student1"
+    private val currentUserId = SessionManager.userId // TODO: replace with real logged-in user id
 
     fun setShowMemberEventsOnly(show: Boolean) {
         _showMemberEventsOnly.value = show

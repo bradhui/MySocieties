@@ -25,7 +25,7 @@ class SocietyPageViewModel : ViewModel() {
     private val _errorMessage = MutableLiveData<String?>()
     val errorMessage: LiveData<String?> = _errorMessage
 
-    private val currentUserId = "student1"
+    private val currentUserId = SessionManager.userId // TODO: replace with real logged-in user id
 
     fun loadEvents(societyId: String, societyName: String) {
         val database = FirebaseDatabase.getInstance().reference

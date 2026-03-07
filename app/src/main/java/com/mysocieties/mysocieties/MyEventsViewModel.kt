@@ -39,7 +39,8 @@ class MyEventsViewModel : ViewModel() {
         SimpleDateFormat("H:mm", Locale.getDefault())
     ).onEach { it.isLenient = false }
 
-    fun checkIfCommitteeMember(userId: String) {
+    fun checkIfCommitteeMember() {
+        val userId = SessionManager.userId
         val database = FirebaseDatabase.getInstance().reference
 
         database.child("socMemberships").addListenerForSingleValueEvent(object : ValueEventListener {
