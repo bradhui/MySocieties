@@ -3,12 +3,19 @@ package com.mysocieties.mysocieties
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
 
 class EditProfileViewModel : ViewModel() {
 
+    private val auth: FirebaseAuth = FirebaseAuth.getInstance()
+    private val database = FirebaseDatabase.getInstance().reference
+
     private val _saveSuccess = MutableLiveData<Boolean>()
     val saveSuccess: LiveData<Boolean> = _saveSuccess
+
+    private val _deleteSuccess = MutableLiveData<Boolean>()
+    val deleteSuccess: LiveData<Boolean> = _deleteSuccess
 
     private val _errorMessage = MutableLiveData<String?>()
     val errorMessage: LiveData<String?> = _errorMessage
@@ -16,11 +23,13 @@ class EditProfileViewModel : ViewModel() {
     private val _currentUser = MutableLiveData<User?>()
     val currentUser: LiveData<User?> = _currentUser
 
-    private val currentUserId = "B2z9Zuem0GUBbJxyFazGEkt9pGD2" // TODO: replace with real logged-in user id
+    // Use current authenticated user ID
+    private val currentUserId: String?
+        get() = auth.currentUser?.uid
 
     fun loadProfile() {
-        val database = FirebaseDatabase.getInstance().reference
-        database.child("students").child(currentUserId)
+        val uid = currentUserId ?: return
+        database.child("students").child(uid)
             .get()
             .addOnSuccessListener { snapshot ->
                 val user = snapshot.getValue(User::class.java)
@@ -32,6 +41,7 @@ class EditProfileViewModel : ViewModel() {
     }
 
     fun saveProfile(username: String, email: String, fullname: String, course: String, year: String) {
+        val uid = currentUserId ?: return
         val updatedUser = User(
             username = username,
             email = email,
@@ -40,14 +50,35 @@ class EditProfileViewModel : ViewModel() {
             year = year
         )
 
-        val database = FirebaseDatabase.getInstance().reference
-        database.child("students").child(currentUserId)
+        database.child("students").child(uid)
             .setValue(updatedUser)
             .addOnSuccessListener {
                 _saveSuccess.value = true
             }
             .addOnFailureListener { e ->
                 _errorMessage.value = "Error: ${e.message}"
+            }
+    }
+
+    fun deleteAccount() {
+        val user = auth.currentUser
+        val uid = user?.uid ?: return
+
+        // 1. Delete from Realtime Database
+        database.child("students").child(uid).removeValue()
+            .addOnSuccessListener {
+                // 2. Delete from Firebase Auth
+                user.delete()
+                    .addOnCompleteListener { task ->
+                        if (task.isSuccessful) {
+                            _deleteSuccess.value = true
+                        } else {
+                            _errorMessage.value = "Auth deletion failed: ${task.exception?.message}"
+                        }
+                    }
+            }
+            .addOnFailureListener { e ->
+                _errorMessage.value = "Database deletion failed: ${e.message}"
             }
     }
 

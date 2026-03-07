@@ -3,7 +3,6 @@ package com.mysocieties.mysocieties
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
 
 data class StudentProfile(
@@ -16,6 +15,9 @@ data class StudentProfile(
 
 class MyProfileViewModel : ViewModel() {
 
+    // Hard-coded student UID for testing
+    private val currentUserId = "B2z9Zuem0GUBbJxyFazGEkt9pGD2" // TODO: replace with real logged-in user id
+
     private val _profileName = MutableLiveData<String>()
     val profileName: LiveData<String> = _profileName
 
@@ -26,16 +28,10 @@ class MyProfileViewModel : ViewModel() {
     val errorMessage: LiveData<String?> = _errorMessage
 
     fun loadProfileName() {
-        val uid = FirebaseAuth.getInstance().currentUser?.uid
-
-        if (uid == null) {
-            _errorMessage.value = "No authenticated user found."
-            return
-        }
 
         FirebaseDatabase.getInstance().reference
             .child("students")
-            .child(uid)
+            .child(currentUserId)
             .get()
             .addOnSuccessListener { snapshot ->
                 val name = snapshot.child("name").getValue(String::class.java) ?: "Unknown User"
