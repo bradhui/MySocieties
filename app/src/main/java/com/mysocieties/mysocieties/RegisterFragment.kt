@@ -12,6 +12,7 @@ import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
+import com.google.firebase.auth.FirebaseAuth
 
 class RegisterFragment : Fragment() {
 
@@ -59,6 +60,14 @@ class RegisterFragment : Fragment() {
                     progressBar.visibility = View.GONE
                     registerButton.isEnabled = true
                     Toast.makeText(requireContext(), "Account created successfully!", Toast.LENGTH_SHORT).show()
+
+                    val currentUser = FirebaseAuth.getInstance().currentUser
+                    if (currentUser != null) {
+                        // Store userId and userName in SessionManager
+                        SessionManager.userId = currentUser.uid
+                        SessionManager.userName = nameEditText.text.toString().trim() // The name entered during registration
+                    }
+
                     // Launch MainActivity and close AuthActivity entirely
                     val intent = Intent(requireContext(), MainActivity::class.java)
                     intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
