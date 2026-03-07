@@ -54,8 +54,6 @@ class LoginFragment : Fragment() {
 
                     val currentUser = FirebaseAuth.getInstance().currentUser
                     if (currentUser != null) {
-                        // Set UID
-                        SessionManager.userId = currentUser.uid
 
                         // Fetch name from Firebase DB
                         FirebaseDatabase.getInstance()

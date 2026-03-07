@@ -64,7 +64,6 @@ class RegisterFragment : Fragment() {
                     val currentUser = FirebaseAuth.getInstance().currentUser
                     if (currentUser != null) {
                         // Store userId and userName in SessionManager
-                        SessionManager.userId = currentUser.uid
                         SessionManager.userName = nameEditText.text.toString().trim() // The name entered during registration
                     }
 
