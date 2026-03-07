@@ -40,6 +40,9 @@ class LoginFragment : Fragment() {
         registerTextView = view.findViewById(R.id.textViewRegister)
         progressBar = view.findViewById(R.id.progressBar)
 
+        // Auto-login: if Firebase already has an active session, skip the login screen
+        viewModel.checkCurrentUser()
+
         viewModel.loginState.observe(viewLifecycleOwner) { state ->
             when (state) {
                 is LoginViewModel.LoginState.Loading -> {
@@ -49,7 +52,6 @@ class LoginFragment : Fragment() {
                 is LoginViewModel.LoginState.Success -> {
                     progressBar.visibility = View.GONE
                     loginButton.isEnabled = true
-                    // Launch MainActivity and close AuthActivity entirely
                     val intent = Intent(requireContext(), MainActivity::class.java)
                     intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                     startActivity(intent)

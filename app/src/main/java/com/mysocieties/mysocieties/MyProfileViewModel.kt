@@ -27,6 +27,9 @@ class MyProfileViewModel(
     private val _errorMessage = MutableLiveData<String?>()
     val errorMessage: LiveData<String?> = _errorMessage
 
+    private val _signedOut = MutableLiveData<Boolean>(false)
+    val signedOut: LiveData<Boolean> = _signedOut
+
     fun loadProfileName() {
         val uid = auth.currentUser?.uid
 
@@ -52,6 +55,11 @@ class MyProfileViewModel(
             .addOnFailureListener { e ->
                 _errorMessage.value = "Failed to load profile: ${e.message}"
             }
+    }
+
+    fun signOut() {
+        auth.signOut()
+        _signedOut.value = true
     }
 
     fun clearError() {
