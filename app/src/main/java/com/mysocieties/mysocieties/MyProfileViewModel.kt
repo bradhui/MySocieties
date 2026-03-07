@@ -14,7 +14,9 @@ data class StudentProfile(
     val year: String = ""
 )
 
-class MyProfileViewModel : ViewModel() {
+class MyProfileViewModel(
+    private val auth: FirebaseAuth = FirebaseAuth.getInstance()
+) : ViewModel() {
 
     private val _profileName = MutableLiveData<String>()
     val profileName: LiveData<String> = _profileName
@@ -26,7 +28,7 @@ class MyProfileViewModel : ViewModel() {
     val errorMessage: LiveData<String?> = _errorMessage
 
     fun loadProfileName() {
-        val uid = FirebaseAuth.getInstance().currentUser?.uid
+        val uid = auth.currentUser?.uid
 
         if (uid == null) {
             _errorMessage.value = "No authenticated user found."
