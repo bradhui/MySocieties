@@ -13,6 +13,8 @@ import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.database.FirebaseDatabase
 
 class LoginFragment : Fragment() {
 
@@ -49,10 +51,42 @@ class LoginFragment : Fragment() {
                 is LoginViewModel.LoginState.Success -> {
                     progressBar.visibility = View.GONE
                     loginButton.isEnabled = true
+
+                    val currentUser = FirebaseAuth.getInstance().currentUser
+                    if (currentUser != null) {
+                        // Set UID
+                        SessionManager.userId = currentUser.uid
+
+                        // Fetch name from Firebase DB
+                        FirebaseDatabase.getInstance()
+                            .getReference("students")
+                            .child(currentUser.uid)
+                            .get()
+                            .addOnSuccessListener { snapshot ->
+                                SessionManager.userName =
+                                    snapshot.child("name").getValue(String::class.java) ?: "Unknown"
+
+                                // Now launch MainActivity after we have UID + name
+                                val intent = Intent(requireContext(), MainActivity::class.java)
+                                intent.flags =
+                                    Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                                startActivity(intent)
+                            }
+                            .addOnFailureListener {
+                                SessionManager.userName = "Unknown"
+                                val intent = Intent(requireContext(), MainActivity::class.java)
+                                intent.flags =
+                                    Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                                startActivity(intent)
+                            }
+                    }
+                    /*
                     // Launch MainActivity and close AuthActivity entirely
                     val intent = Intent(requireContext(), MainActivity::class.java)
                     intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                     startActivity(intent)
+
+                     */
                 }
                 is LoginViewModel.LoginState.Error -> {
                     progressBar.visibility = View.GONE

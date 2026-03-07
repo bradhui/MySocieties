@@ -44,8 +44,13 @@ class ChatFragment : Fragment() {
         MyChats.text = societyName
 
         //currentUserId = FirebaseAuth.getInstance().uid ?: "unknownUser"
-        currentUserId = "chud"
-        currentUserName = "chud"
+        //currentUserId = "chud"
+        //currentUserName = "chud"
+
+        currentUserId = SessionManager.userId
+        currentUserName = SessionManager.userName
+
+
         adapter = ChatAdapter(mutableListOf(), currentUserId)
         recyclerView.adapter = adapter
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
