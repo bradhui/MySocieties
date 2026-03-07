@@ -3,7 +3,6 @@ package com.mysocieties.mysocieties
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
 
 data class StudentProfile(
@@ -25,24 +24,27 @@ class MyProfileViewModel : ViewModel() {
     private val _errorMessage = MutableLiveData<String?>()
     val errorMessage: LiveData<String?> = _errorMessage
 
-    fun loadProfileName() {
-        val uid = FirebaseAuth.getInstance().currentUser?.uid
+    private val currentUserId: String
+        get() = SessionManager.userId
 
-        if (uid == null) {
+    fun loadProfileName() {
+        if (currentUserId == "guest") {
             _errorMessage.value = "No authenticated user found."
             return
         }
 
         FirebaseDatabase.getInstance().reference
             .child("students")
-            .child(uid)
+            .child(currentUserId)
             .get()
             .addOnSuccessListener { snapshot ->
                 val name = snapshot.child("name").getValue(String::class.java) ?: "Unknown User"
                 val email = snapshot.child("email").getValue(String::class.java) ?: ""
                 val username = snapshot.child("username").getValue(String::class.java) ?: ""
                 val course = snapshot.child("course").getValue(String::class.java) ?: ""
-                val year = snapshot.child("year").getValue(String::class.java) ?: ""
+                
+                // Safely get year as String regardless of whether it's stored as Number or String in Firebase
+                val year = snapshot.child("year").value?.toString() ?: ""
 
                 _profileName.value = name
                 _studentProfile.value = StudentProfile(name, email, username, course, year)
