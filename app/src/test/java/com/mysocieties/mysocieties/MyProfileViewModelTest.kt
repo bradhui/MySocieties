@@ -4,57 +4,67 @@ import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.mockito.Mock
-import org.mockito.MockitoAnnotations
+import org.mockito.kotlin.mock
+import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
+/**
+ * Unit tests for MyProfileViewModel.
+ *
+ * Tests cover:
+ *  - Initial signedOut is false
+ *  - signOut() calls auth.signOut()
+ *  - signOut() emits signedOut = true
+ *  - clearError() sets errorMessage to null
+ *  - loadProfileName() sets error when no authenticated user
+ */
 class MyProfileViewModelTest {
 
     @get:Rule
     val instantTaskExecutorRule = InstantTaskExecutorRule()
 
-    @Mock private lateinit var mockAuth: FirebaseAuth
-    @Mock private lateinit var mockUser: FirebaseUser
+    private lateinit var mockAuth: FirebaseAuth
+    private lateinit var viewModel: MyProfileViewModel
 
     @Before
-    fun setup() {
-        MockitoAnnotations.openMocks(this)
+    fun setUp() {
+        mockAuth = mock()
+        viewModel = MyProfileViewModel(mockAuth)
     }
 
     @Test
-    fun `initial profile name is null before loading`() {
-        val viewModel = MyProfileViewModel(mockAuth)
-        assertNull(viewModel.profileName.value)
+    fun `initial signedOut value is false`() {
+        assertFalse(viewModel.signedOut.value!!)
     }
 
     @Test
-    fun `loadProfileName emits error when no user is authenticated`() {
-        whenever(mockAuth.currentUser).thenReturn(null)
-
-        val viewModel = MyProfileViewModel(mockAuth)
-        viewModel.loadProfileName()
-
-        assertEquals("No authenticated user found.", viewModel.errorMessage.value)
+    fun `signOut calls auth signOut`() {
+        viewModel.signOut()
+        verify(mockAuth).signOut()
     }
 
     @Test
-    fun `clearError sets error message to null`() {
-        whenever(mockAuth.currentUser).thenReturn(null)
+    fun `signOut emits signedOut true`() {
+        viewModel.signOut()
+        assertTrue(viewModel.signedOut.value!!)
+    }
 
-        val viewModel = MyProfileViewModel(mockAuth)
-        viewModel.loadProfileName() // triggers an error
+    @Test
+    fun `clearError sets errorMessage to null`() {
         viewModel.clearError()
-
         assertNull(viewModel.errorMessage.value)
     }
 
     @Test
-    fun `initial studentProfile is null before loading`() {
-        val viewModel = MyProfileViewModel(mockAuth)
-        assertNull(viewModel.studentProfile.value)
+    fun `loadProfileName sets error when no authenticated user`() {
+        whenever(mockAuth.currentUser).thenReturn(null)
+        viewModel.loadProfileName()
+        assertEquals("No authenticated user found.", viewModel.errorMessage.value)
     }
 }

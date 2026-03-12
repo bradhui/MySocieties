@@ -6,9 +6,9 @@ import androidx.lifecycle.ViewModel
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
 
-class RegisterViewModel : ViewModel() {
-
+class RegisterViewModel(
     private val auth: FirebaseAuth = FirebaseAuth.getInstance()
+) : ViewModel() {
 
     private val _registerState = MutableLiveData<RegisterState>(RegisterState.Idle)
     val registerState: LiveData<RegisterState> = _registerState
@@ -31,7 +31,6 @@ class RegisterViewModel : ViewModel() {
                     return@addOnSuccessListener
                 }
 
-                // Save student profile to Realtime Database under students/{uid}
                 val studentData = mapOf(
                     "name" to name,
                     "email" to email,
