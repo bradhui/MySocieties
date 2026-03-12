@@ -46,14 +46,15 @@ class MyEventsFragment : Fragment(R.layout.fragment_my_events) {
         val whenFormat = getString(R.string.when_format)
         val whereFormat = getString(R.string.where_format)
         viewModel.loadEventsFromFirebase(whenFormat, whereFormat)
-        viewModel.checkIfCommitteeMember("student2")
+        viewModel.checkIfCommitteeMember(SessionManager.userId)
 
         viewModel.allEvents.observe(viewLifecycleOwner) {
             val dayMarkers = viewModel.getDaysWithEvents()
             val calendarDays = dayMarkers.map { CalendarDay.from(it.year, it.month, it.day) }.toSet()
-            val dotColor = android.graphics.Color.parseColor("#FF69B4")
+            val dotColor = android.graphics.Color.parseColor("#002868")
             calendarView.removeDecorators()
             calendarView.addDecorator(EventDotDecorator(calendarDays, dotColor))
+            calendarView.setSelectionColor(android.graphics.Color.parseColor("#F7BF36"))
 
             val today = Calendar.getInstance()
             showEventsForDay(
