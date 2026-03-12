@@ -19,7 +19,7 @@ class MyChatsViewModel : ViewModel() {
     private val _isEmptyMessage = MutableLiveData<Boolean>()
     val isEmptyMessage: LiveData<Boolean> = _isEmptyMessage
 
-    private val currentUserId = "student1"
+    private val currentUserId = SessionManager.userId
 
     fun loadSocieties() {
         val database = FirebaseDatabase.getInstance().reference
