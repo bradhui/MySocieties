@@ -16,12 +16,9 @@ import com.google.firebase.database.ValueEventListener
 class ChatViewModel : ViewModel() {
     //points to socMessages/<societyId>
     private lateinit var messagesRef: DatabaseReference
-
     private val messagesList = mutableListOf<Message>()
-
     private val _messages = MutableLiveData<List<Message>>(messagesList.toList())
     val messages: LiveData<List<Message>> = _messages
-
     private val handler = Handler(Looper.getMainLooper())
 
     fun initChat(chatId: String){
@@ -30,6 +27,7 @@ class ChatViewModel : ViewModel() {
             .child(chatId)
 
         messagesRef.orderByChild("timestamp")
+            .limitToLast(50)
             .addValueEventListener(object: ValueEventListener{
                 override fun onDataChange(snapshot: DataSnapshot){
                     val list = mutableListOf<Message>()
@@ -40,6 +38,23 @@ class ChatViewModel : ViewModel() {
                         }
                     }
                     _messages.value = list
+                }
+                override fun onCancelled(error: DatabaseError) {}
+            })
+    }
+
+    fun trimOldMessages() {
+        messagesRef.orderByChild("timestamp")
+            .limitToFirst(100) // load older ones
+            .addListenerForSingleValueEvent(object: ValueEventListener{
+                override fun onDataChange(snapshot: DataSnapshot) {
+                    val messages = snapshot.children.toList()
+                    if(messages.size > 30){
+                        val toDelete = messages.take(messages.size - 30)
+                        for(msg in toDelete){
+                            msg.ref.removeValue()
+                        }
+                    }
                 }
                 override fun onCancelled(error: DatabaseError) {}
             })
@@ -57,6 +72,7 @@ class ChatViewModel : ViewModel() {
             timestamp = System.currentTimeMillis()
         )
         messagesRef.child(messageId).setValue(message)
+        trimOldMessages()
         /*
         if (text.isBlank()) return
 
