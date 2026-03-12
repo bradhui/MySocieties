@@ -38,10 +38,17 @@ class ChatFragment : Fragment() {
         val editText = view.findViewById<EditText>(R.id.etMessage)
         val button = view.findViewById<Button>(R.id.btnSend)
 
+        val chatId = arguments?.getString("chatId") ?: return
+        //val chatType = arguments?.getString("chatType") ?: "society"
+        val chatName = arguments?.getString("name")?: "Chat"
+
+        /*
         val societyId = arguments?.getString("societyId") ?: return
         val societyName = arguments?.getString("name")?: "Society"
 
-        MyChats.text = societyName
+         */
+
+        MyChats.text = chatName
 
         //currentUserId = FirebaseAuth.getInstance().uid ?: "unknownUser"
         //currentUserId = "chud"
@@ -52,13 +59,17 @@ class ChatFragment : Fragment() {
 
 
         adapter = ChatAdapter(mutableListOf(), currentUserId)
+
+        val layoutManager = LinearLayoutManager(requireContext())
+        layoutManager.stackFromEnd = true
+        recyclerView.layoutManager = layoutManager
         recyclerView.adapter = adapter
-        recyclerView.layoutManager = LinearLayoutManager(requireContext())
+
 
 
 
         viewModel = ViewModelProvider(this)[ChatViewModel::class.java]
-        viewModel.initChat(societyId)
+        viewModel.initChat(chatId)
 
 
 
@@ -73,13 +84,17 @@ class ChatFragment : Fragment() {
         viewModel.messages.observe(viewLifecycleOwner) { messages ->
             Log.d("ChatFragment", "Messages size: ${messages.size}")
 
+            val layoutManager = recyclerView.layoutManager as LinearLayoutManager
+            val lastVisible = layoutManager.findLastVisibleItemPosition()
+
             adapter.updateMessages(messages.toMutableList())
-            if(messages.isNotEmpty())
-                recyclerView.scrollToPosition(messages.size-1)
+            if(messages.isNotEmpty() && lastVisible >= messages.size -3) {
+                recyclerView.scrollToPosition(messages.size - 1)
+            }
         }
 
         button.setOnClickListener {
-            val text = editText.text.toString()
+            val text = editText.text.toString().trim()
             //val text = editText.text?.toString()?.trim().orEmpty()
             if (text.isNotEmpty()) {
                 viewModel.sendMessage(
