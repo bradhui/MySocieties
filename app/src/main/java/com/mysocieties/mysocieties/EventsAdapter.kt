@@ -20,7 +20,7 @@ import java.util.Locale
 
 class EventsAdapter(
     private val events: List<Event>,
-    private val currentUserId: String = "student1",
+    private val currentUserId: String = SessionManager.userId,
     private val onAttendanceChanged: (() -> Unit)? = null
 ) : RecyclerView.Adapter<EventsAdapter.EventViewHolder>() {
 

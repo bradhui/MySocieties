@@ -62,7 +62,7 @@ class SocietyAdapter(private val societies: List<Society>, private val onDataCha
 
         holder.join_leave_Button.setOnClickListener {
             val database = FirebaseDatabase.getInstance().reference
-            val currentUserId = "student1" // TODO: Replace with actual logged-in user ID
+            val currentUserId = SessionManager.userId // TODO: Replace with actual logged-in user ID
 
             if (society.isMember) {
                 // Leave society
