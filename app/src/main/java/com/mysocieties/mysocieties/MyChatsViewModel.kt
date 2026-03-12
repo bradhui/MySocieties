@@ -139,64 +139,46 @@ fun loadChats() {
             }
         })
 }
+    private fun loadEvents(db: DatabaseReference, chatList: MutableList<ChatItem>) {
+        db.child("eventAttendance").addListenerForSingleValueEvent(object: ValueEventListener{
+            override fun onDataChange(snapshot: DataSnapshot) {
+                val joinedEvents = mutableSetOf<String>()
+                for (eventNode in snapshot.children) {
+                    val eventId = eventNode.key ?: continue
+                    val userNode = eventNode.child(currentUserId)
+                    val status = userNode.child("status").getValue(String::class.java)
+                    if (status == "attended") joinedEvents.add(eventId)
+                }
 
-    private fun loadEvents(database: DatabaseReference, chatList: MutableList<ChatItem>) {
-
-        database.child("eventSignups")
-            .addListenerForSingleValueEvent(object : ValueEventListener {
-
-                override fun onDataChange(snapshot: DataSnapshot) {
-
-                    val joinedEvents = mutableSetOf<String>()
-
-                    for (eventNode in snapshot.children) {
-
-                        val eventId = eventNode.key ?: continue
-
-                        if (eventNode.hasChild(currentUserId)) {
-                            joinedEvents.add(eventId)
+                db.child("events").addListenerForSingleValueEvent(object: ValueEventListener{
+                    override fun onDataChange(eventsSnapshot: DataSnapshot) {
+                        for (eventNode in eventsSnapshot.children) {
+                            val eventId = eventNode.key ?: continue
+                            if (joinedEvents.contains(eventId)) {
+                                val name = eventNode.child("name").getValue(String::class.java) ?: "Event"
+                                val description = eventNode.child("description").getValue(String::class.java) ?: ""
+                                chatList.add(
+                                    ChatItem(
+                                        id = eventId,
+                                        name = name,
+                                        category = "Event",
+                                        description = description,
+                                        type = "event"
+                                    )
+                                )
+                            }
                         }
+
+                        _chats.value = chatList
+                        _isEmptyMessage.value = chatList.isEmpty()
                     }
 
-                    database.child("events")
-                        .addListenerForSingleValueEvent(object : ValueEventListener {
+                    override fun onCancelled(error: DatabaseError) { _errorMessage.value = error.message }
+                })
+            }
 
-                            override fun onDataChange(eventSnapshot: DataSnapshot) {
-
-                                for (eventNode in eventSnapshot.children) {
-
-                                    val eventId = eventNode.key ?: continue
-
-                                    if (joinedEvents.contains(eventId)) {
-
-                                        val name = eventNode.child("name").getValue(String::class.java) ?: ""
-                                        val description = eventNode.child("description").getValue(String::class.java) ?: ""
-
-                                        chatList.add(
-                                            ChatItem(
-                                                id = eventId,
-                                                name = name,
-                                                category = "Event",
-                                                description = description,
-                                                type = "event"
-                                            )
-                                        )
-                                    }
-                                }
-
-                                _chats.value = chatList
-                            }
-
-                            override fun onCancelled(error: DatabaseError) {
-                                _errorMessage.value = error.message
-                            }
-                        })
-                }
-
-                override fun onCancelled(error: DatabaseError) {
-                    _errorMessage.value = error.message
-                }
-            })
+            override fun onCancelled(error: DatabaseError) { _errorMessage.value = error.message }
+        })
     }
 
     fun clearError() {

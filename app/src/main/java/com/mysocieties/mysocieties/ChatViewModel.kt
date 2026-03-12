@@ -24,10 +24,10 @@ class ChatViewModel : ViewModel() {
 
     private val handler = Handler(Looper.getMainLooper())
 
-    fun initChat(societyId: String){
+    fun initChat(chatId: String){
         messagesRef = FirebaseDatabase.getInstance()
             .getReference("socMessages")
-            .child(societyId)
+            .child(chatId)
 
         messagesRef.orderByChild("timestamp")
             .addValueEventListener(object: ValueEventListener{

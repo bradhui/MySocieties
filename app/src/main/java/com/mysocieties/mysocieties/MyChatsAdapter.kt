@@ -59,6 +59,7 @@ class MyChatsAdapter(
             val bundle = Bundle().apply {
                 putString("chatId", chat.id)
                 putString("chatType", chat.type)
+                putString("name", chat.name)
                 /*
                 putString("name", chat.name)
                 putString("description", chat.description)

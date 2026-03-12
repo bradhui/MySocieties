@@ -38,10 +38,17 @@ class ChatFragment : Fragment() {
         val editText = view.findViewById<EditText>(R.id.etMessage)
         val button = view.findViewById<Button>(R.id.btnSend)
 
+        val chatId = arguments?.getString("chatId") ?: return
+        val chatType = arguments?.getString("chatType") ?: "society"
+        val chatName = arguments?.getString("name")?: "Chat"
+
+        /*
         val societyId = arguments?.getString("societyId") ?: return
         val societyName = arguments?.getString("name")?: "Society"
 
-        MyChats.text = societyName
+         */
+
+        MyChats.text = chatName
 
         //currentUserId = FirebaseAuth.getInstance().uid ?: "unknownUser"
         //currentUserId = "chud"
@@ -58,7 +65,7 @@ class ChatFragment : Fragment() {
 
 
         viewModel = ViewModelProvider(this)[ChatViewModel::class.java]
-        viewModel.initChat(societyId)
+        viewModel.initChat(chatId)
 
 
 

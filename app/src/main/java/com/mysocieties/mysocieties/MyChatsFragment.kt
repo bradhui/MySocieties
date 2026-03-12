@@ -37,7 +37,7 @@ class MyChatsFragment : Fragment(R.layout.fragment_my_chats) {
 
         viewModel.isEmptyMessage.observe(viewLifecycleOwner) { show ->
             if (show) {
-                Toast.makeText(requireContext(), "No new societies found", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "No chats found", Toast.LENGTH_SHORT).show()
                 viewModel.clearIsEmptyMessage()
             }
         }
