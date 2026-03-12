@@ -61,59 +61,79 @@ class MyEventsViewModel : ViewModel() {
         })
     }
 
-    fun loadEventsFromFirebase(whenFormat: String, whereFormat: String) {
+    fun loadEventsFromFirebase(userId: String, whenFormat: String, whereFormat: String) {
         val database = FirebaseDatabase.getInstance().reference
 
-        database.child("societies").addListenerForSingleValueEvent(object : ValueEventListener {
-            override fun onDataChange(societySnapshot: DataSnapshot) {
-                val societyMap = mutableMapOf<String, String>()
-                for (soc in societySnapshot.children) {
-                    val id = soc.key ?: continue
-                    val name = soc.child("name").getValue(String::class.java) ?: "Unknown Society"
-                    societyMap[id] = name
+        // First, fetch the events the user is "going" or "interested" in
+        database.child("eventAttendance").addListenerForSingleValueEvent(object : ValueEventListener {
+            override fun onDataChange(attendanceSnapshot: DataSnapshot) {
+                val relevantEventIds = mutableSetOf<String>()
+                for (eventNode in attendanceSnapshot.children) {
+                    val eventId = eventNode.key ?: continue
+                    val status = eventNode.child(userId).child("status").getValue(String::class.java)
+                    if (status == "going" || status == "interested") {
+                        relevantEventIds.add(eventId)
+                    }
                 }
 
-                database.child("events").addListenerForSingleValueEvent(object : ValueEventListener {
-                    override fun onDataChange(eventSnapshot: DataSnapshot) {
-                        val eventsList = mutableListOf<Event>()
-
-                        for (societyNode in eventSnapshot.children) {
-                            val societyId = societyNode.key ?: continue
-                            val societyName = societyMap[societyId] ?: "Unknown Society"
-
-                            for (eventNode in societyNode.children) {
-                                val eventId = eventNode.key ?: continue
-                                val title = eventNode.child("title").getValue(String::class.java) ?: ""
-                                val eventInfo = eventNode.child("eventinfo").getValue(String::class.java) ?: ""
-                                val location = eventNode.child("location").getValue(String::class.java) ?: ""
-                                val date = eventNode.child("date").getValue(String::class.java) ?: ""
-                                val time = eventNode.child("time").getValue(String::class.java) ?: ""
-
-                                val event = Event(
-                                    eventId = eventId,
-                                    societyId = societyId,
-                                    eventTitle = title,
-                                    society = societyName,
-                                    eventDate = String.format(Locale.getDefault(), whenFormat, date, time),
-                                    eventLocation = String.format(Locale.getDefault(), whereFormat, location),
-                                    eventInfo = eventInfo
-                                )
-                                eventsList.add(event)
-                            }
+                database.child("societies").addListenerForSingleValueEvent(object : ValueEventListener {
+                    override fun onDataChange(societySnapshot: DataSnapshot) {
+                        val societyMap = mutableMapOf<String, String>()
+                        for (soc in societySnapshot.children) {
+                            val id = soc.key ?: continue
+                            val name = soc.child("name").getValue(String::class.java) ?: "Unknown Society"
+                            societyMap[id] = name
                         }
 
-                        _allEvents.value = eventsList
-                        _isEmptyMessage.value = eventsList.isEmpty()
+                        database.child("events").addListenerForSingleValueEvent(object : ValueEventListener {
+                            override fun onDataChange(eventSnapshot: DataSnapshot) {
+                                val eventsList = mutableListOf<Event>()
+
+                                for (societyNode in eventSnapshot.children) {
+                                    val societyId = societyNode.key ?: continue
+                                    val societyName = societyMap[societyId] ?: "Unknown Society"
+
+                                    for (eventNode in societyNode.children) {
+                                        val eventId = eventNode.key ?: continue
+                                        if (eventId !in relevantEventIds) continue
+
+                                        val title = eventNode.child("title").getValue(String::class.java) ?: ""
+                                        val eventInfo = eventNode.child("eventinfo").getValue(String::class.java) ?: ""
+                                        val location = eventNode.child("location").getValue(String::class.java) ?: ""
+                                        val date = eventNode.child("date").getValue(String::class.java) ?: ""
+                                        val time = eventNode.child("time").getValue(String::class.java) ?: ""
+
+                                        val event = Event(
+                                            eventId = eventId,
+                                            societyId = societyId,
+                                            eventTitle = title,
+                                            society = societyName,
+                                            eventDate = String.format(Locale.getDefault(), whenFormat, date, time),
+                                            eventLocation = String.format(Locale.getDefault(), whereFormat, location),
+                                            eventInfo = eventInfo
+                                        )
+                                        eventsList.add(event)
+                                    }
+                                }
+
+                                _allEvents.value = eventsList
+                                _isEmptyMessage.value = eventsList.isEmpty()
+                            }
+
+                            override fun onCancelled(error: DatabaseError) {
+                                _errorMessage.value = "Error loading events: ${error.message}"
+                            }
+                        })
                     }
 
                     override fun onCancelled(error: DatabaseError) {
-                        _errorMessage.value = "Error loading events: ${error.message}"
+                        _errorMessage.value = "Error loading societies: ${error.message}"
                     }
                 })
             }
 
             override fun onCancelled(error: DatabaseError) {
-                _errorMessage.value = "Error loading societies: ${error.message}"
+                _errorMessage.value = "Error loading attendance: ${error.message}"
             }
         })
     }

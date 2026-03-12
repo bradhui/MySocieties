@@ -3,12 +3,16 @@ package com.mysocieties.mysocieties
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
 
 class EditProfileViewModel : ViewModel() {
 
     private val _saveSuccess = MutableLiveData<Boolean>()
     val saveSuccess: LiveData<Boolean> = _saveSuccess
+
+    private val _deleteSuccess = MutableLiveData<Boolean>()
+    val deleteSuccess: LiveData<Boolean> = _deleteSuccess
 
     private val _errorMessage = MutableLiveData<String?>()
     val errorMessage: LiveData<String?> = _errorMessage
@@ -51,8 +55,35 @@ class EditProfileViewModel : ViewModel() {
             }
     }
 
+    fun deleteAccount() {
+        val database = FirebaseDatabase.getInstance().reference
+        val auth = FirebaseAuth.getInstance()
+        val user = auth.currentUser
+
+        database.child("students").child(currentUserId)
+            .removeValue()
+            .addOnSuccessListener {
+                // After deleting user data from DB, delete the auth account or sign out
+                user?.delete()?.addOnCompleteListener { task ->
+                    // Even if deletion fails (requires recent login), we sign out to return to login screen
+                    auth.signOut()
+                    _deleteSuccess.value = true
+                } ?: run {
+                    auth.signOut()
+                    _deleteSuccess.value = true
+                }
+            }
+            .addOnFailureListener { e ->
+                _errorMessage.value = "Error deleting account: ${e.message}"
+            }
+    }
+
     fun clearSaveSuccess() {
         _saveSuccess.value = false
+    }
+
+    fun clearDeleteSuccess() {
+        _deleteSuccess.value = false
     }
 
     fun clearError() {
