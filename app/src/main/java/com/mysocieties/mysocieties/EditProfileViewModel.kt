@@ -10,6 +10,9 @@ class EditProfileViewModel : ViewModel() {
     private val _saveSuccess = MutableLiveData<Boolean>()
     val saveSuccess: LiveData<Boolean> = _saveSuccess
 
+    private val _deleteSuccess = MutableLiveData<Boolean>()
+    val deleteSuccess: LiveData<Boolean> = _deleteSuccess
+
     private val _errorMessage = MutableLiveData<String?>()
     val errorMessage: LiveData<String?> = _errorMessage
 
@@ -51,8 +54,24 @@ class EditProfileViewModel : ViewModel() {
             }
     }
 
+    fun deleteAccount() {
+        val database = FirebaseDatabase.getInstance().reference
+        database.child("students").child(currentUserId)
+            .removeValue()
+            .addOnSuccessListener {
+                _deleteSuccess.value = true
+            }
+            .addOnFailureListener { e ->
+                _errorMessage.value = "Error deleting account: ${e.message}"
+            }
+    }
+
     fun clearSaveSuccess() {
         _saveSuccess.value = false
+    }
+
+    fun clearDeleteSuccess() {
+        _deleteSuccess.value = false
     }
 
     fun clearError() {
