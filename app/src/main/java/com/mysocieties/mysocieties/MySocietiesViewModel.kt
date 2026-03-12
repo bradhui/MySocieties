@@ -19,7 +19,7 @@ class MySocietiesViewModel : ViewModel() {
     private val _isEmptyMessage = MutableLiveData<Boolean>()
     val isEmptyMessage: LiveData<Boolean> = _isEmptyMessage
 
-    private val currentUserId = "student1" // Replace with actual logged-in user ID
+    private val currentUserId = SessionManager.userId // Replace with actual logged-in user ID
 
     fun loadSocieties() {
         val database = FirebaseDatabase.getInstance().reference
