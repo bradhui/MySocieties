@@ -7,3 +7,7 @@
 build/
 local.properties
 .idea/
+
+#Gradle
+.gradle/
+build/
