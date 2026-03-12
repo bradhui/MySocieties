@@ -22,10 +22,10 @@ class MyChatsFragment : Fragment(R.layout.fragment_my_chats) {
         recyclerView = view.findViewById(R.id.myChatsRecyclerView)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
 
-        viewModel.loadSocieties()
+        viewModel.loadChats()
 
-        viewModel.societies.observe(viewLifecycleOwner) { societies ->
-            recyclerView.adapter = MyChatsAdapter(societies)
+        viewModel.chats.observe(viewLifecycleOwner) { chats ->
+            recyclerView.adapter = MyChatsAdapter(chats)
         }
 
         viewModel.errorMessage.observe(viewLifecycleOwner) { message ->
@@ -41,16 +41,5 @@ class MyChatsFragment : Fragment(R.layout.fragment_my_chats) {
                 viewModel.clearIsEmptyMessage()
             }
         }
-
-        view.findViewById<SearchView>(R.id.searchView).setOnQueryTextListener(object : SearchView.OnQueryTextListener {
-            override fun onQueryTextSubmit(query: String?): Boolean = false
-
-            override fun onQueryTextChange(newText: String?): Boolean {
-                val query = newText?.trim()?.lowercase() ?: ""
-                val filtered = viewModel.filterSocieties(query)
-                recyclerView.adapter = MyChatsAdapter(filtered)
-                return true
-            }
-        })
     }
 }

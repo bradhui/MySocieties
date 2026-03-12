@@ -18,7 +18,7 @@ import com.google.firebase.database.FirebaseDatabase
 
 // Adapter class for RecyclerView
 class MyChatsAdapter(
-    private val societies: List<Society>) :
+    private val  chats: List<ChatItem>) :
     RecyclerView.Adapter<MyChatsAdapter.GroupchatViewHolder>() {
 
 
@@ -40,30 +40,35 @@ class MyChatsAdapter(
 
     // Called by RecyclerView to display data at a certain position
     override fun onBindViewHolder(holder: GroupchatViewHolder, position: Int) {
-        val society = societies[position]
+        val chat = chats[position]
         val context = holder.itemView.context  // Get context from the view
 
         // Fill in all the TextViews with society data
-        holder.name.text = society.name
-        holder.category.text = "Category: ${society.category}"
-        holder.description.text = "Description: ${society.description}"
+        holder.name.text = chat.name
+        holder.category.text = "Category: ${chat.category}"
+        holder.description.text = "Description: ${chat.description}"
         holder.logo.setImageResource(R.drawable.event_logo_placeholder)
         holder.view_groupchat.text = "Groupchat"
 
         holder.description.setOnClickListener {
-            showPopup(context, "Description", society.description)
+            showPopup(context, "Description", chat.description)
         }
 
         holder.view_groupchat.setOnClickListener {
 
             val bundle = Bundle().apply {
-                putString("name", society.name)
-                putString("description", society.description)
-                putString("category", society.category)
-                putInt("members", society.members)
-                putString("links", society.links)
-                putString("societyId", society.societyId)
-                putBoolean("isMember", society.isMember)
+                putString("chatId", chat.id)
+                putString("chatType", chat.type)
+                /*
+                putString("name", chat.name)
+                putString("description", chat.description)
+                putString("category", chat.category)
+                putInt("members", chat.members)
+                putString("links", chat.links)
+                putString("societyId", chat.societyId)
+                putBoolean("isMember", chat.isMember)
+
+                 */
             }
 
             val navController = Navigation.findNavController(holder.itemView)
@@ -81,5 +86,5 @@ class MyChatsAdapter(
     }
 
     // Returns the total number of items in the list
-    override fun getItemCount() = societies.size
+    override fun getItemCount() = chats.size
 }
