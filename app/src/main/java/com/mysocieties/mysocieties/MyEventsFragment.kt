@@ -46,7 +46,7 @@ class MyEventsFragment : Fragment(R.layout.fragment_my_events) {
         val whenFormat = getString(R.string.when_format)
         val whereFormat = getString(R.string.where_format)
         viewModel.loadEventsFromFirebase(whenFormat, whereFormat)
-        viewModel.checkIfCommitteeMember("student2")
+        viewModel.checkIfCommitteeMember(SessionManager.userId)
 
         viewModel.allEvents.observe(viewLifecycleOwner) {
             val dayMarkers = viewModel.getDaysWithEvents()

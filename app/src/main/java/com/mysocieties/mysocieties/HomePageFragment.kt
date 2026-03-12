@@ -40,7 +40,7 @@ class HomePageFragment : Fragment() {
 
         viewModel.events.observe(viewLifecycleOwner) { events ->
             if (viewModel.currentMode.value == HomeMode.EVENTS) {
-                recyclerView.adapter = EventsAdapter(events, "student1") { viewModel.loadEvents() }
+                recyclerView.adapter = EventsAdapter(events, SessionManager.userId) { viewModel.loadEvents() }
             }
         }
 
@@ -53,7 +53,7 @@ class HomePageFragment : Fragment() {
         viewModel.currentMode.observe(viewLifecycleOwner) { mode ->
             when (mode) {
                 HomeMode.EVENTS -> viewModel.events.value?.let {
-                    recyclerView.adapter = EventsAdapter(it, "student1") { viewModel.loadEvents() }
+                    recyclerView.adapter = EventsAdapter(it, SessionManager.userId) { viewModel.loadEvents() }
                 }
 
                 HomeMode.SOCIETIES -> viewModel.societies.value?.let {
@@ -97,7 +97,7 @@ class HomePageFragment : Fragment() {
                     when (viewModel.currentMode.value) {
                         HomeMode.EVENTS -> {
                             val filtered = viewModel.filterEvents(query)
-                            recyclerView.adapter = EventsAdapter(filtered, "student1") { viewModel.loadEvents() }
+                            recyclerView.adapter = EventsAdapter(filtered, SessionManager.userId) { viewModel.loadEvents() }
                         }
 
                         HomeMode.SOCIETIES -> {
@@ -161,7 +161,7 @@ class HomePageFragment : Fragment() {
                 val selectedCategory = categorySpinner.selectedItem.toString()
                 val selectedSociety = societySpinner.selectedItem.toString()
                 val filtered = viewModel.applyEventFilter(selectedCategory, selectedSociety)
-                recyclerView.adapter = EventsAdapter(filtered, "student1") { viewModel.loadEvents() }
+                recyclerView.adapter = EventsAdapter(filtered, SessionManager.userId) { viewModel.loadEvents() }
             }
             .setNegativeButton("Cancel", null)
             .show()
