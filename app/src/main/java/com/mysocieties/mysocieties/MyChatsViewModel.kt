@@ -140,23 +140,51 @@ fun loadChats() {
         })
 }
     private fun loadEvents(db: DatabaseReference, chatList: MutableList<ChatItem>) {
-        db.child("eventAttendance").addListenerForSingleValueEvent(object: ValueEventListener{
-            override fun onDataChange(snapshot: DataSnapshot) {
-                val joinedEvents = mutableSetOf<String>()
-                for (eventNode in snapshot.children) {
-                    val eventId = eventNode.key ?: continue
-                    val userNode = eventNode.child(currentUserId)
-                    val status = userNode.child("status").getValue(String::class.java)
-                    if (status == "attended") joinedEvents.add(eventId)
+
+        db.child("eventAttendance")
+            .addListenerForSingleValueEvent(object : ValueEventListener {
+                override fun onDataChange(snapshot: DataSnapshot) {
+                    val joinedEvents = mutableSetOf<String>()
+                    for (eventNode in snapshot.children) {
+                        val eventId = eventNode.key ?: continue
+                        val userNode = eventNode.child(currentUserId)
+                        if (userNode.exists()) {
+                            val status = userNode.child("status")
+                                .getValue(String::class.java)
+
+                            if (status != null && status.lowercase() == "attended") {
+                                joinedEvents.add(eventId)
+                            }
+                        }
+                    }
+
+                    loadEventDetails(db, joinedEvents, chatList)
                 }
 
-                db.child("events").addListenerForSingleValueEvent(object: ValueEventListener{
-                    override fun onDataChange(eventsSnapshot: DataSnapshot) {
-                        for (eventNode in eventsSnapshot.children) {
+                override fun onCancelled(error: DatabaseError) {
+                    _errorMessage.value = error.message
+                }
+            })
+    }
+
+    private fun loadEventDetails(
+        db: DatabaseReference,
+        joinedEvents: Set<String>,
+        chatList: MutableList<ChatItem>) {
+
+        db.child("events")
+            .addListenerForSingleValueEvent(object : ValueEventListener {
+                override fun onDataChange(snapshot: DataSnapshot) {
+                    for (societyNode in snapshot.children) {
+                        val societyId = societyNode.key ?: continue
+                        for (eventNode in societyNode.children) {
                             val eventId = eventNode.key ?: continue
                             if (joinedEvents.contains(eventId)) {
-                                val name = eventNode.child("name").getValue(String::class.java) ?: "Event"
-                                val description = eventNode.child("description").getValue(String::class.java) ?: ""
+                                val name = eventNode.child("title")
+                                    .getValue(String::class.java) ?: "title"
+                                val description = eventNode.child("eventinfo")
+                                    .getValue(String::class.java) ?: ""
+
                                 chatList.add(
                                     ChatItem(
                                         id = eventId,
@@ -168,17 +196,16 @@ fun loadChats() {
                                 )
                             }
                         }
-
-                        _chats.value = chatList
-                        _isEmptyMessage.value = chatList.isEmpty()
                     }
 
-                    override fun onCancelled(error: DatabaseError) { _errorMessage.value = error.message }
-                })
-            }
+                    _chats.value = chatList
+                    _isEmptyMessage.value = chatList.isEmpty()
+                }
 
-            override fun onCancelled(error: DatabaseError) { _errorMessage.value = error.message }
-        })
+                override fun onCancelled(error: DatabaseError) {
+                    _errorMessage.value = error.message
+                }
+            })
     }
 
     fun clearError() {
