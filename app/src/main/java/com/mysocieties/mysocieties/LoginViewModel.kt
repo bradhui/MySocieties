@@ -5,27 +5,19 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.google.firebase.auth.FirebaseAuth
 
-class LoginViewModel : ViewModel() {
-
+class LoginViewModel(
     private val auth: FirebaseAuth = FirebaseAuth.getInstance()
+) : ViewModel() {
 
     private val _loginState = MutableLiveData<LoginState>(LoginState.Idle)
     val loginState: LiveData<LoginState> = _loginState
 
-    /**
-     * Check if a user is already signed in and auto-authenticate them.
-     */
     fun checkCurrentUser() {
-        val currentUser = auth.currentUser
-        if (currentUser != null) {
-            // User is already authenticated, emit Success
+        if (auth.currentUser != null) {
             _loginState.value = LoginState.Success
         }
     }
 
-    /**
-     * Sign in with email and password using Firebase Authentication.
-     */
     fun signIn(email: String, password: String) {
         _loginState.value = LoginState.Loading
         auth.signInWithEmailAndPassword(email, password)
