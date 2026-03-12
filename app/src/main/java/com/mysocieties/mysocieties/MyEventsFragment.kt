@@ -51,9 +51,10 @@ class MyEventsFragment : Fragment(R.layout.fragment_my_events) {
         viewModel.allEvents.observe(viewLifecycleOwner) {
             val dayMarkers = viewModel.getDaysWithEvents()
             val calendarDays = dayMarkers.map { CalendarDay.from(it.year, it.month, it.day) }.toSet()
-            val dotColor = android.graphics.Color.parseColor("#FF69B4")
+            val dotColor = android.graphics.Color.parseColor("#002868")
             calendarView.removeDecorators()
             calendarView.addDecorator(EventDotDecorator(calendarDays, dotColor))
+            calendarView.setSelectionColor(android.graphics.Color.parseColor("#F7BF36"))
 
             val today = Calendar.getInstance()
             showEventsForDay(
