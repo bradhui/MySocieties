@@ -57,22 +57,29 @@ class MyEventsViewModelTest {
 
     @Test
     fun `loadEventsFromFirebase walkthrough triggers nested listeners`() {
+        val attendanceRef = mockk<DatabaseReference>(relaxed = true)
         val socRef = mockk<DatabaseReference>(relaxed = true)
         val eventRef = mockk<DatabaseReference>(relaxed = true)
         val snapshot = mockk<DataSnapshot>(relaxed = true)
 
+        every { database.child("eventAttendance") } returns attendanceRef
         every { database.child("societies") } returns socRef
         every { database.child("events") } returns eventRef
 
-        viewModel.loadEventsFromFirebase("When: %s at %s", "Where: %s")
+        // FIX: Pass userId, whenFormat, and whereFormat as required by the function signature
+        viewModel.loadEventsFromFirebase("user123", "When: %s at %s", "Where: %s")
+
+        val attendanceCaptor = slot<ValueEventListener>()
+        verify { attendanceRef.addListenerForSingleValueEvent(capture(attendanceCaptor)) }
+        attendanceCaptor.captured.onDataChange(snapshot) // Triggers the first level (Attendance)
 
         val socCaptor = slot<ValueEventListener>()
         verify { socRef.addListenerForSingleValueEvent(capture(socCaptor)) }
-        socCaptor.captured.onDataChange(snapshot)
+        socCaptor.captured.onDataChange(snapshot) // Triggers the second level (Societies)
 
         val eventCaptor = slot<ValueEventListener>()
         verify { eventRef.addListenerForSingleValueEvent(capture(eventCaptor)) }
-        eventCaptor.captured.onDataChange(snapshot)
+        eventCaptor.captured.onDataChange(snapshot) // Triggers the third level (Events)
 
         assertNotNull(viewModel.allEvents.value)
     }

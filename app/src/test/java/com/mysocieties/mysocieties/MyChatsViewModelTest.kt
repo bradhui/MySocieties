@@ -1,4 +1,4 @@
-/*package com.mysocieties.mysocieties
+package com.mysocieties.mysocieties
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import com.google.firebase.database.*
@@ -19,7 +19,7 @@ class MyChatsViewModelTest {
     @MockK(relaxed = true)
     lateinit var database: DatabaseReference
 
-    @MockK
+    @MockK(relaxed = true)
     lateinit var firebaseDatabase: FirebaseDatabase
 
     @Before
@@ -29,97 +29,149 @@ class MyChatsViewModelTest {
         every { FirebaseDatabase.getInstance() } returns firebaseDatabase
         every { firebaseDatabase.reference } returns database
 
-        // Mock SessionManager
         mockkObject(SessionManager)
-        every { SessionManager.userId } returns "test_user_123"
-
-        // Keep the database reference chain alive
-        every { database.child(any()) } returns database
+        every { SessionManager.userId } returns "user_123"
 
         viewModel = MyChatsViewModel()
     }
 
-    // Failed Test
-
     @Test
-    fun `loadSocieties filters only joined societies`() {
-        // Create specific mocks for the two different database paths
-        val membershipRef = mockk<DatabaseReference>(relaxed = true)
+    fun `loadChats full success path walkthrough`() {
+        // Prepare Reference Mocks
+        val membershipsRef = mockk<DatabaseReference>(relaxed = true)
         val societiesRef = mockk<DatabaseReference>(relaxed = true)
+        val attendanceRef = mockk<DatabaseReference>(relaxed = true)
+        val eventsRef = mockk<DatabaseReference>(relaxed = true)
+
+        every { database.child("socMemberships") } returns membershipsRef
+        every { database.child("societies") } returns societiesRef
+        every { database.child("eventAttendance") } returns attendanceRef
+        every { database.child("events") } returns eventsRef
+
+        // Start execution
+        viewModel.loadChats()
+
+        // Memberships
+        val membershipCaptor = slot<ValueEventListener>()
+        verify { membershipsRef.addListenerForSingleValueEvent(capture(membershipCaptor)) }
 
         val membershipSnapshot = mockk<DataSnapshot>(relaxed = true)
-        val societySnapshot = mockk<DataSnapshot>(relaxed = true)
-        val membershipChild = mockk<DataSnapshot>(relaxed = true)
-        val societyChild = mockk<DataSnapshot>(relaxed = true)
+        val socNode = mockk<DataSnapshot>(relaxed = true)
+        every { membershipSnapshot.children } returns listOf(socNode)
+        every { socNode.key } returns "soc_abc"
+        every { socNode.hasChild("user_123") } returns true
 
-        // Map specific children to specific references
-        every { database.child("socMemberships") } returns membershipRef
-        every { database.child("societies") } returns societiesRef
-
-        // Mock Membership logic
-        every { membershipSnapshot.children } returns listOf(membershipChild)
-        every { membershipChild.key } returns "soc_joined"
-        every { membershipChild.hasChild("test_user_123") } returns true
-
-        // Mock Society logic
-        val joinedSocietyObject = Society(name = "Joined Soc", category = "Academic")
-        every { societySnapshot.children } returns listOf(societyChild)
-        every { societyChild.key } returns "soc_joined"
-        every { societyChild.getValue(Society::class.java) } returns joinedSocietyObject
-
-        val membershipCaptor = slot<ValueEventListener>()
-        val societiesCaptor = slot<ValueEventListener>()
-
-        // Execution
-        viewModel.loadSocieties()
-
-        // Trigger First Listener on the Membership Reference
-        verify { membershipRef.addListenerForSingleValueEvent(capture(membershipCaptor)) }
         membershipCaptor.captured.onDataChange(membershipSnapshot)
 
-        // Trigger Second Listener on the Societies Reference
-        verify { societiesRef.addListenerForSingleValueEvent(capture(societiesCaptor)) }
-        societiesCaptor.captured.onDataChange(societySnapshot)
+        // Societies
+        val societyCaptor = slot<ValueEventListener>()
+        verify { societiesRef.addListenerForSingleValueEvent(capture(societyCaptor)) }
 
-        // Assertions
-        val result = viewModel.societies.value
-        assertNotNull("Societies list should not be null", result)
-        assertEquals(1, result?.size)
-        assertEquals("Joined Soc", result?.get(0)?.name)
+        val societySnapshot = mockk<DataSnapshot>(relaxed = true)
+        val societyDetailNode = mockk<DataSnapshot>(relaxed = true)
+        val dummySoc = Society(name = "Test Soc", category = "Tech", description = "Desc")
+
+        every { societySnapshot.children } returns listOf(societyDetailNode)
+        every { societyDetailNode.key } returns "soc_abc"
+        every { societyDetailNode.getValue(Society::class.java) } returns dummySoc
+
+        societyCaptor.captured.onDataChange(societySnapshot)
+
+        // Event Attendance
+        val attendanceCaptor = slot<ValueEventListener>()
+        verify { attendanceRef.addListenerForSingleValueEvent(capture(attendanceCaptor)) }
+
+        val attendanceSnapshot = mockk<DataSnapshot>(relaxed = true)
+        val eventAttendanceNode = mockk<DataSnapshot>(relaxed = true)
+        val userAttendanceNode = mockk<DataSnapshot>(relaxed = true)
+        val statusNode = mockk<DataSnapshot>(relaxed = true)
+
+        every { attendanceSnapshot.children } returns listOf(eventAttendanceNode)
+        every { eventAttendanceNode.key } returns "event_789"
+        every { eventAttendanceNode.child("user_123") } returns userAttendanceNode
+        every { userAttendanceNode.exists() } returns true
+        every { userAttendanceNode.child("status") } returns statusNode
+        every { statusNode.getValue(String::class.java) } returns "attended"
+
+        attendanceCaptor.captured.onDataChange(attendanceSnapshot)
+
+        // Event Details
+        val eventDetailCaptor = slot<ValueEventListener>()
+        verify { eventsRef.addListenerForSingleValueEvent(capture(eventDetailCaptor)) }
+
+        val eventsSnapshot = mockk<DataSnapshot>(relaxed = true)
+        val socEventsNode = mockk<DataSnapshot>(relaxed = true)
+        val eventDetailNode = mockk<DataSnapshot>(relaxed = true)
+
+        // Create specific mocks for the title and info nodes
+        val titleNode = mockk<DataSnapshot>(relaxed = true)
+        val infoNode = mockk<DataSnapshot>(relaxed = true)
+
+        every { eventsSnapshot.children } returns listOf(socEventsNode)
+        every { socEventsNode.key } returns "some_society_id"
+        every { socEventsNode.children } returns listOf(eventDetailNode)
+        every { eventDetailNode.key } returns "event_789"
+
+        // Mock the chain: child("title").getValue(String::class.java)
+        every { eventDetailNode.child("title") } returns titleNode
+        every { titleNode.getValue(String::class.java) } returns "Big Event"
+
+        // Mock the chain: child("eventinfo").getValue(String::class.java)
+        every { eventDetailNode.child("eventinfo") } returns infoNode
+        every { infoNode.getValue(String::class.java) } returns "Event Description"
+
+        eventDetailCaptor.captured.onDataChange(eventsSnapshot)
+
+        // FINAL ASSERTIONS
+        val finalChats = viewModel.chats.value
+        assertNotNull(finalChats)
+        assertEquals(2, finalChats?.size) // One society chat, one event chat
+        assertEquals("society", finalChats?.find { it.id == "soc_abc" }?.type)
+        assertEquals("event", finalChats?.find { it.id == "event_789" }?.type)
+        assertFalse(viewModel.isEmptyMessage.value!!)
     }
 
-
     @Test
-    fun `filterSocieties returns correct results based on query`() {
-        // Manually inject data into the private LiveData using reflection
-        val societies = listOf(
-            Society(name = "Coding Society", category = "Tech"),
-            Society(name = "Music Club", category = "Arts")
-        )
-        val field = viewModel.javaClass.getDeclaredField("_societies")
-        field.isAccessible = true
-        (field.get(viewModel) as androidx.lifecycle.MutableLiveData<List<Society>>).value = societies
+    fun `loadChats handles first level error`() {
+        val membershipsRef = mockk<DatabaseReference>(relaxed = true)
+        every { database.child("socMemberships") } returns membershipsRef
 
-        // Test name search
-        val resultName = viewModel.filterSocieties("Coding")
-        assertEquals(1, resultName.size)
+        viewModel.loadChats()
 
-        // Test category search
-        val resultCat = viewModel.filterSocieties("Arts")
-        assertEquals(1, resultCat.size)
+        val captor = slot<ValueEventListener>()
+        verify { membershipsRef.addListenerForSingleValueEvent(capture(captor)) }
 
-        // Test empty query
-        val resultEmpty = viewModel.filterSocieties("")
-        assertEquals(2, resultEmpty.size)
+        val error = mockk<DatabaseError>(relaxed = true)
+        every { error.message } returns "Network Error"
+
+        captor.captured.onCancelled(error)
+
+        assertEquals("Network Error", viewModel.errorMessage.value)
     }
 
     @Test
-    fun `clear methods update LiveData`() {
+    fun `clear methods reset LiveData`() {
         viewModel.clearError()
         assertNull(viewModel.errorMessage.value)
 
         viewModel.clearIsEmptyMessage()
         assertFalse(viewModel.isEmptyMessage.value!!)
     }
+
+    @Test
+    fun `matchesQuery helper covers all branches`() {
+        // Since matchesQuery is private, we can't call it directly without reflection,
+        // but your code doesn't actually use it in loadChats.
+        // To get 100% coverage on this private helper, use reflection:
+        val method = viewModel.javaClass.getDeclaredMethod("matchesQuery", String::class.java, String::class.java)
+        method.isAccessible = true
+
+        val result1 = method.invoke(viewModel, "Hello World", "Hell") as Boolean
+        val result2 = method.invoke(viewModel, "Hello World", "World") as Boolean
+        val result3 = method.invoke(viewModel, "Hello World", "None") as Boolean
+
+        assertTrue(result1)
+        assertTrue(result2)
+        assertFalse(result3)
+    }
 }
-*/
