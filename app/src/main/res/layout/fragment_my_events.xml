@@ -11,10 +11,15 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:padding="0dp"
+        android:theme="@style/CalendarLightTheme"
+        android:forceDarkAllowed="false"
         app:mcv_tileSize="34dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"
+        app:mcv_dateTextAppearance="@style/CalendarDateText"
+        app:mcv_weekDayTextAppearance="@style/CalendarWeekDayText"
+        app:mcv_headerTextAppearance="@style/CalendarHeaderText" />
 
     <TextView
         android:id="@+id/selectedDateText"
