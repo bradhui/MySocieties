@@ -16,7 +16,7 @@ class EditProfileViewModel : ViewModel() {
     private val _currentUser = MutableLiveData<User?>()
     val currentUser: LiveData<User?> = _currentUser
 
-    private val currentUserId = "B2z9Zuem0GUBbJxyFazGEkt9pGD2" // TODO: replace with real logged-in user id
+    private val currentUserId = SessionManager.userId // TODO: replace with real logged-in user id
 
     fun loadProfile() {
         val database = FirebaseDatabase.getInstance().reference
