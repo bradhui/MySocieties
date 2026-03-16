@@ -170,4 +170,118 @@ class SocietyPageViewModelTest {
         viewModel.clearError()
         assertNull(viewModel.errorMessage.value)
     }
+
+    @Test
+    fun `loadEvents with empty snapshot sets empty list`() {
+        val eventRef = mockk<DatabaseReference>(relaxed = true)
+        every { database.child("events").child("soc_abc") } returns eventRef
+
+        viewModel.loadEvents("soc_abc", "Test Society")
+
+        val captor = slot<ValueEventListener>()
+        verify { eventRef.addListenerForSingleValueEvent(capture(captor)) }
+        val emptySnap = mockk<DataSnapshot>(relaxed = true)
+        every { emptySnap.children } returns emptyList()
+        captor.captured.onDataChange(emptySnap)
+
+        assertEquals(0, viewModel.events.value?.size)
+    }
+
+    @Test
+    fun `loadEvents skips event node with null key`() {
+        val eventRef = mockk<DatabaseReference>(relaxed = true)
+        every { database.child("events").child("soc_abc") } returns eventRef
+
+        viewModel.loadEvents("soc_abc", "Test Society")
+
+        val captor = slot<ValueEventListener>()
+        verify { eventRef.addListenerForSingleValueEvent(capture(captor)) }
+        val nullKeyNode = mockk<DataSnapshot>(relaxed = true).also { every { it.key } returns null }
+        val snap = mockk<DataSnapshot>(relaxed = true)
+        every { snap.children } returns listOf(nullKeyNode)
+        captor.captured.onDataChange(snap)
+
+        assertEquals(0, viewModel.events.value?.size)
+    }
+
+    @Test
+    fun `loadEvents onCancelled sets errorMessage`() {
+        val eventRef = mockk<DatabaseReference>(relaxed = true)
+        every { database.child("events").child("soc_abc") } returns eventRef
+
+        viewModel.loadEvents("soc_abc", "Test Society")
+
+        val captor = slot<ValueEventListener>()
+        verify { eventRef.addListenerForSingleValueEvent(capture(captor)) }
+        val error = mockk<DatabaseError>(relaxed = true)
+        every { error.message } returns "timeout"
+        captor.captured.onCancelled(error)
+
+        assertTrue(viewModel.errorMessage.value!!.contains("timeout"))
+    }
+
+    @Test
+    fun `fetchMemberCount defaults to 0 when snapshot value is null`() {
+        val countRef = mockk<DatabaseReference>(relaxed = true)
+        every { database.child("societies").child("soc_abc").child("members") } returns countRef
+
+        viewModel.fetchMemberCount("soc_abc")
+
+        val captor = slot<ValueEventListener>()
+        verify { countRef.addListenerForSingleValueEvent(capture(captor)) }
+        val snap = mockk<DataSnapshot>(relaxed = true)
+        every { snap.getValue(Int::class.java) } returns null
+        captor.captured.onDataChange(snap)
+
+        assertEquals(0, viewModel.memberCount.value)
+    }
+
+    @Test
+    fun `fetchMemberCount onCancelled does not crash`() {
+        val countRef = mockk<DatabaseReference>(relaxed = true)
+        every { database.child("societies").child("soc_abc").child("members") } returns countRef
+
+        viewModel.fetchMemberCount("soc_abc")
+
+        val captor = slot<ValueEventListener>()
+        verify { countRef.addListenerForSingleValueEvent(capture(captor)) }
+        captor.captured.onCancelled(mockk(relaxed = true))
+    }
+
+    @Test
+    fun `setInitialMembership with zero count and false membership`() {
+        viewModel.setInitialMembership(0, false)
+        assertEquals(0, viewModel.memberCount.value)
+        assertEquals(false, viewModel.isMember.value)
+    }
+
+    @Test
+    fun `loadEvents all field values null defaults to empty strings`() {
+        val eventRef = mockk<DatabaseReference>(relaxed = true)
+        every { database.child("events").child("soc_abc") } returns eventRef
+
+        viewModel.loadEvents("soc_abc", "Test Society")
+
+        val captor = slot<ValueEventListener>()
+        verify { eventRef.addListenerForSingleValueEvent(capture(captor)) }
+
+        // All child getValue calls return null → hits every ?: "" fallback
+        val eventNode = mockk<DataSnapshot>(relaxed = true)
+        every { eventNode.key } returns "ev_1"
+        every { eventNode.child("title").getValue(String::class.java) }     returns null
+        every { eventNode.child("eventinfo").getValue(String::class.java) } returns null
+        every { eventNode.child("location").getValue(String::class.java) }  returns null
+        every { eventNode.child("date").getValue(String::class.java) }      returns null
+        every { eventNode.child("time").getValue(String::class.java) }      returns null
+
+        val snap = mockk<DataSnapshot>(relaxed = true)
+        every { snap.children } returns listOf(eventNode)
+        captor.captured.onDataChange(snap)
+
+        val event = viewModel.events.value!!.first()
+        assertEquals("", event.eventTitle)
+        assertEquals("", event.eventInfo)
+        assertEquals("Where: ", event.eventLocation)
+        assertTrue(event.eventDate.contains("When:"))
+    }
 }

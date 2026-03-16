@@ -109,4 +109,22 @@ class LoginViewModelTest {
         assertTrue(state is LoginViewModel.LoginState.Error)
         assertEquals("Invalid credentials", (state as LoginViewModel.LoginState.Error).message)
     }
+
+    @Test
+    fun `signIn failure with null exception produces generic error message`() {
+        val mockTask = mockk<Task<AuthResult>>()
+        every { auth.signInWithEmailAndPassword(any(), any()) } returns mockTask
+        every { mockTask.isSuccessful } returns false
+        every { mockTask.exception   } returns null
+
+        val listener = slot<OnCompleteListener<AuthResult>>()
+        every { mockTask.addOnCompleteListener(capture(listener)) } returns mockTask
+
+        viewModel.signIn("test@example.com", "password123")
+        listener.captured.onComplete(mockTask)
+
+        val state = viewModel.loginState.value
+        assertTrue(state is LoginViewModel.LoginState.Error)
+        assertTrue((state as LoginViewModel.LoginState.Error).message.isNotEmpty())
+    }
 }

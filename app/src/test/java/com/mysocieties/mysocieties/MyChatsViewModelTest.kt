@@ -160,9 +160,6 @@ class MyChatsViewModelTest {
 
     @Test
     fun `matchesQuery helper covers all branches`() {
-        // Since matchesQuery is private, we can't call it directly without reflection,
-        // but your code doesn't actually use it in loadChats.
-        // To get 100% coverage on this private helper, use reflection:
         val method = viewModel.javaClass.getDeclaredMethod("matchesQuery", String::class.java, String::class.java)
         method.isAccessible = true
 
@@ -173,5 +170,317 @@ class MyChatsViewModelTest {
         assertTrue(result1)
         assertTrue(result2)
         assertFalse(result3)
+    }
+
+    @Test
+    fun `loadChats user not a member of society excludes it from chats`() {
+        val membershipsRef = mockk<DatabaseReference>(relaxed = true)
+        val societiesRef   = mockk<DatabaseReference>(relaxed = true)
+        val attendanceRef  = mockk<DatabaseReference>(relaxed = true)
+        val eventsRef      = mockk<DatabaseReference>(relaxed = true)
+        every { database.child("socMemberships")   } returns membershipsRef
+        every { database.child("societies")         } returns societiesRef
+        every { database.child("eventAttendance")  } returns attendanceRef
+        every { database.child("events")           } returns eventsRef
+
+        viewModel.loadChats()
+
+        // User is NOT a member (hasChild returns false) → society skipped
+        val memCaptor = slot<ValueEventListener>()
+        verify { membershipsRef.addListenerForSingleValueEvent(capture(memCaptor)) }
+        val socNode = mockk<DataSnapshot>(relaxed = true)
+        every { socNode.key } returns "soc_xyz"
+        every { socNode.hasChild("user_123") } returns false
+        val memSnap = mockk<DataSnapshot>(relaxed = true)
+        every { memSnap.children } returns listOf(socNode)
+        memCaptor.captured.onDataChange(memSnap)
+
+        // Drive remaining listeners with empty snapshots
+        val emptySnap = mockk<DataSnapshot>(relaxed = true).also { every { it.children } returns emptyList() }
+
+        val socCaptor = slot<ValueEventListener>()
+        verify { societiesRef.addListenerForSingleValueEvent(capture(socCaptor)) }
+        socCaptor.captured.onDataChange(emptySnap)
+
+        val attCaptor = slot<ValueEventListener>()
+        verify { attendanceRef.addListenerForSingleValueEvent(capture(attCaptor)) }
+        attCaptor.captured.onDataChange(emptySnap)
+
+        val evCaptor = slot<ValueEventListener>()
+        verify { eventsRef.addListenerForSingleValueEvent(capture(evCaptor)) }
+        evCaptor.captured.onDataChange(emptySnap)
+
+        assertEquals(0, viewModel.chats.value?.size)
+        assertTrue(viewModel.isEmptyMessage.value!!)
+    }
+
+    @Test
+    fun `loadChats skips society with null getValue`() {
+        val membershipsRef = mockk<DatabaseReference>(relaxed = true)
+        val societiesRef   = mockk<DatabaseReference>(relaxed = true)
+        val attendanceRef  = mockk<DatabaseReference>(relaxed = true)
+        val eventsRef      = mockk<DatabaseReference>(relaxed = true)
+        every { database.child("socMemberships")  } returns membershipsRef
+        every { database.child("societies")        } returns societiesRef
+        every { database.child("eventAttendance") } returns attendanceRef
+        every { database.child("events")          } returns eventsRef
+
+        viewModel.loadChats()
+
+        val emptySnap = mockk<DataSnapshot>(relaxed = true).also { every { it.children } returns emptyList() }
+
+        // Member of soc_abc
+        val memCaptor = slot<ValueEventListener>()
+        verify { membershipsRef.addListenerForSingleValueEvent(capture(memCaptor)) }
+        val socNode = mockk<DataSnapshot>(relaxed = true)
+        every { socNode.key } returns "soc_abc"
+        every { socNode.hasChild("user_123") } returns true
+        val memSnap = mockk<DataSnapshot>(relaxed = true)
+        every { memSnap.children } returns listOf(socNode)
+        memCaptor.captured.onDataChange(memSnap)
+
+        // Society getValue returns null → should be skipped
+        val socCaptor = slot<ValueEventListener>()
+        verify { societiesRef.addListenerForSingleValueEvent(capture(socCaptor)) }
+        val nullSocNode = mockk<DataSnapshot>(relaxed = true)
+        every { nullSocNode.key } returns "soc_abc"
+        every { nullSocNode.getValue(Society::class.java) } returns null
+        val socSnap = mockk<DataSnapshot>(relaxed = true)
+        every { socSnap.children } returns listOf(nullSocNode)
+        socCaptor.captured.onDataChange(socSnap)
+
+        val attCaptor = slot<ValueEventListener>()
+        verify { attendanceRef.addListenerForSingleValueEvent(capture(attCaptor)) }
+        attCaptor.captured.onDataChange(emptySnap)
+
+        val evCaptor = slot<ValueEventListener>()
+        verify { eventsRef.addListenerForSingleValueEvent(capture(evCaptor)) }
+        evCaptor.captured.onDataChange(emptySnap)
+
+        assertEquals(0, viewModel.chats.value?.size)
+    }
+
+    @Test
+    fun `loadChats skips event where user attendance node does not exist`() {
+        val membershipsRef = mockk<DatabaseReference>(relaxed = true)
+        val societiesRef   = mockk<DatabaseReference>(relaxed = true)
+        val attendanceRef  = mockk<DatabaseReference>(relaxed = true)
+        val eventsRef      = mockk<DatabaseReference>(relaxed = true)
+        every { database.child("socMemberships")  } returns membershipsRef
+        every { database.child("societies")        } returns societiesRef
+        every { database.child("eventAttendance") } returns attendanceRef
+        every { database.child("events")          } returns eventsRef
+
+        viewModel.loadChats()
+
+        val emptySnap = mockk<DataSnapshot>(relaxed = true).also { every { it.children } returns emptyList() }
+
+        val memCaptor = slot<ValueEventListener>()
+        verify { membershipsRef.addListenerForSingleValueEvent(capture(memCaptor)) }
+        memCaptor.captured.onDataChange(emptySnap)
+
+        val socCaptor = slot<ValueEventListener>()
+        verify { societiesRef.addListenerForSingleValueEvent(capture(socCaptor)) }
+        socCaptor.captured.onDataChange(emptySnap)
+
+        // User node does NOT exist → event skipped
+        val attCaptor = slot<ValueEventListener>()
+        verify { attendanceRef.addListenerForSingleValueEvent(capture(attCaptor)) }
+        val userNode = mockk<DataSnapshot>(relaxed = true)
+        every { userNode.exists() } returns false
+        val attEventNode = mockk<DataSnapshot>(relaxed = true)
+        every { attEventNode.key } returns "event_999"
+        every { attEventNode.child("user_123") } returns userNode
+        val attSnap = mockk<DataSnapshot>(relaxed = true)
+        every { attSnap.children } returns listOf(attEventNode)
+        attCaptor.captured.onDataChange(attSnap)
+
+        val evCaptor = slot<ValueEventListener>()
+        verify { eventsRef.addListenerForSingleValueEvent(capture(evCaptor)) }
+        evCaptor.captured.onDataChange(emptySnap)
+
+        assertEquals(0, viewModel.chats.value?.size)
+    }
+
+    @Test
+    fun `loadChats skips event with non-attended status`() {
+        val membershipsRef = mockk<DatabaseReference>(relaxed = true)
+        val societiesRef   = mockk<DatabaseReference>(relaxed = true)
+        val attendanceRef  = mockk<DatabaseReference>(relaxed = true)
+        val eventsRef      = mockk<DatabaseReference>(relaxed = true)
+        every { database.child("socMemberships")  } returns membershipsRef
+        every { database.child("societies")        } returns societiesRef
+        every { database.child("eventAttendance") } returns attendanceRef
+        every { database.child("events")          } returns eventsRef
+
+        viewModel.loadChats()
+
+        val emptySnap = mockk<DataSnapshot>(relaxed = true).also { every { it.children } returns emptyList() }
+
+        val memCaptor = slot<ValueEventListener>()
+        verify { membershipsRef.addListenerForSingleValueEvent(capture(memCaptor)) }
+        memCaptor.captured.onDataChange(emptySnap)
+
+        val socCaptor = slot<ValueEventListener>()
+        verify { societiesRef.addListenerForSingleValueEvent(capture(socCaptor)) }
+        socCaptor.captured.onDataChange(emptySnap)
+
+        // Status is "invited" not "attended" → event skipped
+        val attCaptor = slot<ValueEventListener>()
+        verify { attendanceRef.addListenerForSingleValueEvent(capture(attCaptor)) }
+        val statusNode  = mockk<DataSnapshot>(relaxed = true)
+        every { statusNode.getValue(String::class.java) } returns "invited"
+        val userNode = mockk<DataSnapshot>(relaxed = true)
+        every { userNode.exists() } returns true
+        every { userNode.child("status") } returns statusNode
+        val attEventNode = mockk<DataSnapshot>(relaxed = true)
+        every { attEventNode.key } returns "event_999"
+        every { attEventNode.child("user_123") } returns userNode
+        val attSnap = mockk<DataSnapshot>(relaxed = true)
+        every { attSnap.children } returns listOf(attEventNode)
+        attCaptor.captured.onDataChange(attSnap)
+
+        val evCaptor = slot<ValueEventListener>()
+        verify { eventsRef.addListenerForSingleValueEvent(capture(evCaptor)) }
+        evCaptor.captured.onDataChange(emptySnap)
+
+        assertEquals(0, viewModel.chats.value?.size)
+    }
+
+    @Test
+    fun `loadChats onCancelled at societies level sets errorMessage`() {
+        val membershipsRef = mockk<DatabaseReference>(relaxed = true)
+        val societiesRef   = mockk<DatabaseReference>(relaxed = true)
+        every { database.child("socMemberships") } returns membershipsRef
+        every { database.child("societies")       } returns societiesRef
+
+        viewModel.loadChats()
+
+        val emptySnap = mockk<DataSnapshot>(relaxed = true).also { every { it.children } returns emptyList() }
+        val memCaptor = slot<ValueEventListener>()
+        verify { membershipsRef.addListenerForSingleValueEvent(capture(memCaptor)) }
+        memCaptor.captured.onDataChange(emptySnap)
+
+        val socCaptor = slot<ValueEventListener>()
+        verify { societiesRef.addListenerForSingleValueEvent(capture(socCaptor)) }
+        val error = mockk<DatabaseError>(relaxed = true)
+        every { error.message } returns "Societies error"
+        socCaptor.captured.onCancelled(error)
+
+        assertEquals("Societies error", viewModel.errorMessage.value)
+    }
+
+    @Test
+    fun `loadChats onCancelled at attendance level sets errorMessage`() {
+        val membershipsRef = mockk<DatabaseReference>(relaxed = true)
+        val societiesRef   = mockk<DatabaseReference>(relaxed = true)
+        val attendanceRef  = mockk<DatabaseReference>(relaxed = true)
+        every { database.child("socMemberships")  } returns membershipsRef
+        every { database.child("societies")        } returns societiesRef
+        every { database.child("eventAttendance") } returns attendanceRef
+
+        viewModel.loadChats()
+
+        val emptySnap = mockk<DataSnapshot>(relaxed = true).also { every { it.children } returns emptyList() }
+
+        val memCaptor = slot<ValueEventListener>()
+        verify { membershipsRef.addListenerForSingleValueEvent(capture(memCaptor)) }
+        memCaptor.captured.onDataChange(emptySnap)
+
+        val socCaptor = slot<ValueEventListener>()
+        verify { societiesRef.addListenerForSingleValueEvent(capture(socCaptor)) }
+        socCaptor.captured.onDataChange(emptySnap)
+
+        val attCaptor = slot<ValueEventListener>()
+        verify { attendanceRef.addListenerForSingleValueEvent(capture(attCaptor)) }
+        val error = mockk<DatabaseError>(relaxed = true)
+        every { error.message } returns "Attendance error"
+        attCaptor.captured.onCancelled(error)
+
+        assertEquals("Attendance error", viewModel.errorMessage.value)
+    }
+
+    @Test
+    fun `loadChats onCancelled at events level sets errorMessage`() {
+        val membershipsRef = mockk<DatabaseReference>(relaxed = true)
+        val societiesRef   = mockk<DatabaseReference>(relaxed = true)
+        val attendanceRef  = mockk<DatabaseReference>(relaxed = true)
+        val eventsRef      = mockk<DatabaseReference>(relaxed = true)
+        every { database.child("socMemberships")  } returns membershipsRef
+        every { database.child("societies")        } returns societiesRef
+        every { database.child("eventAttendance") } returns attendanceRef
+        every { database.child("events")          } returns eventsRef
+
+        viewModel.loadChats()
+
+        val emptySnap = mockk<DataSnapshot>(relaxed = true).also { every { it.children } returns emptyList() }
+
+        val memCaptor = slot<ValueEventListener>()
+        verify { membershipsRef.addListenerForSingleValueEvent(capture(memCaptor)) }
+        memCaptor.captured.onDataChange(emptySnap)
+
+        val socCaptor = slot<ValueEventListener>()
+        verify { societiesRef.addListenerForSingleValueEvent(capture(socCaptor)) }
+        socCaptor.captured.onDataChange(emptySnap)
+
+        val attCaptor = slot<ValueEventListener>()
+        verify { attendanceRef.addListenerForSingleValueEvent(capture(attCaptor)) }
+        attCaptor.captured.onDataChange(emptySnap)
+
+        val evCaptor = slot<ValueEventListener>()
+        verify { eventsRef.addListenerForSingleValueEvent(capture(evCaptor)) }
+        val error = mockk<DatabaseError>(relaxed = true)
+        every { error.message } returns "Events error"
+        evCaptor.captured.onCancelled(error)
+
+        assertEquals("Events error", viewModel.errorMessage.value)
+    }
+
+    @Test
+    fun `loadChats event in snapshot not in joinedEvents is excluded from chats`() {
+        val membershipsRef = mockk<DatabaseReference>(relaxed = true)
+        val societiesRef   = mockk<DatabaseReference>(relaxed = true)
+        val attendanceRef  = mockk<DatabaseReference>(relaxed = true)
+        val eventsRef      = mockk<DatabaseReference>(relaxed = true)
+        every { database.child("socMemberships")  } returns membershipsRef
+        every { database.child("societies")        } returns societiesRef
+        every { database.child("eventAttendance") } returns attendanceRef
+        every { database.child("events")          } returns eventsRef
+
+        viewModel.loadChats()
+
+        val emptySnap = mockk<DataSnapshot>(relaxed = true).also { every { it.children } returns emptyList() }
+
+        val c1 = slot<ValueEventListener>()
+        verify { membershipsRef.addListenerForSingleValueEvent(capture(c1)) }
+        c1.captured.onDataChange(emptySnap)
+
+        val c2 = slot<ValueEventListener>()
+        verify { societiesRef.addListenerForSingleValueEvent(capture(c2)) }
+        c2.captured.onDataChange(emptySnap)
+
+        // No events attended → joinedEvents is empty
+        val c3 = slot<ValueEventListener>()
+        verify { attendanceRef.addListenerForSingleValueEvent(capture(c3)) }
+        c3.captured.onDataChange(emptySnap)
+
+        // Events snapshot contains an event, but its ID is not in joinedEvents
+        val c4 = slot<ValueEventListener>()
+        verify { eventsRef.addListenerForSingleValueEvent(capture(c4)) }
+
+        val eventNode = mockk<DataSnapshot>(relaxed = true)
+        every { eventNode.key } returns "event_not_joined"
+
+        val socNode = mockk<DataSnapshot>(relaxed = true)
+        every { socNode.key }      returns "soc_1"
+        every { socNode.children } returns listOf(eventNode)
+
+        val evSnap = mockk<DataSnapshot>(relaxed = true)
+        every { evSnap.children } returns listOf(socNode)
+        c4.captured.onDataChange(evSnap)
+
+        // Event was skipped, list is empty, isEmptyMessage should be true
+        assertEquals(0, viewModel.chats.value?.size)
+        assertTrue(viewModel.isEmptyMessage.value!!)
     }
 }

@@ -4,6 +4,7 @@ import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import com.google.android.gms.tasks.OnFailureListener
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.android.gms.tasks.Task
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
@@ -136,5 +137,100 @@ class EditProfileViewModelTest {
 
         viewModel.clearError()
         assertNull(viewModel.errorMessage.value)
+    }
+
+    @Test
+    fun `deleteAccount success path including auth`() {
+        mockkStatic(FirebaseAuth::class)
+        val mockAuth = mockk<FirebaseAuth>(relaxed = true)
+        val mockFirebaseUser = mockk<com.google.firebase.auth.FirebaseUser>(relaxed = true)
+        val dbTask = mockk<Task<Void>>(relaxed = true)
+        val authTask = mockk<Task<Void>>(relaxed = true)
+
+        every { FirebaseAuth.getInstance() } returns mockAuth
+        every { mockAuth.currentUser } returns mockFirebaseUser
+        every { database.child("students").child(any()).removeValue() } returns dbTask
+
+        val dbSuccessCaptor = slot<OnSuccessListener<Void>>()
+        every { dbTask.addOnSuccessListener(capture(dbSuccessCaptor)) } returns dbTask
+
+        viewModel.deleteAccount()
+
+        dbSuccessCaptor.captured.onSuccess(null)
+
+        val authCaptor = slot<com.google.android.gms.tasks.OnCompleteListener<Void>>()
+        verify { mockFirebaseUser.delete().addOnCompleteListener(capture(authCaptor)) }
+        authCaptor.captured.onComplete(authTask)
+
+        assertTrue(viewModel.deleteSuccess.value == true)
+        verify { mockAuth.signOut() }
+    }
+
+    @Test
+    fun `clearDeleteSuccess resets value`() {
+        viewModel.clearDeleteSuccess()
+        assertEquals(false, viewModel.deleteSuccess.value)
+    }
+
+    @Test
+    fun `deleteAccount database failure branch`() {
+        mockkStatic(FirebaseAuth::class)
+        val mockAuth = mockk<FirebaseAuth>(relaxed = true)
+        every { FirebaseAuth.getInstance() } returns mockAuth
+
+        val mockTask = mockk<Task<Void>>() // Don't use relaxed here so we catch missing mocks
+
+        every { database.child("students").child("test_user_id").removeValue() } returns mockTask
+        every { mockTask.addOnSuccessListener(any()) } returns mockTask
+
+        val failureCaptor = slot<OnFailureListener>()
+        // Capture the failure listener
+        every { mockTask.addOnFailureListener(capture(failureCaptor)) } returns mockTask
+
+        viewModel.deleteAccount()
+
+        failureCaptor.captured.onFailure(Exception("Database Wipe Failed"))
+
+        assertEquals("Error deleting account: Database Wipe Failed", viewModel.errorMessage.value)
+    }
+
+    @Test
+    fun `deleteAccount handles null firebase user`() {
+        mockkStatic(FirebaseAuth::class)
+        val mockAuth = mockk<FirebaseAuth>(relaxed = true)
+        every { FirebaseAuth.getInstance() } returns mockAuth
+        every { mockAuth.currentUser } returns null // Simulate no logged in auth user
+
+        val dbTask = mockk<Task<Void>>(relaxed = true)
+        every { database.child("students").child("test_user_id").removeValue() } returns dbTask
+
+        val dbSuccessCaptor = slot<OnSuccessListener<Void>>()
+        every { dbTask.addOnSuccessListener(capture(dbSuccessCaptor)) } returns dbTask
+
+        viewModel.deleteAccount()
+
+        // Trigger DB success
+        dbSuccessCaptor.captured.onSuccess(null)
+
+        // Should skip user.delete() and go straight to signOut
+        verify { mockAuth.signOut() }
+        assertTrue(viewModel.deleteSuccess.value == true)
+    }
+
+    @Test
+    fun `saveProfile verifies correct data mapping`() {
+        val mockTask = mockk<Task<Void>>(relaxed = true)
+        val userSlot = slot<User>()
+
+        every {
+            database.child("students").child("test_user_id").setValue(capture(userSlot))
+        } returns mockTask
+
+        viewModel.saveProfile("new_user", "email@test.com", "Full Name", "Engineering", "2")
+
+        val capturedUser = userSlot.captured
+        assertEquals("new_user", capturedUser.username)
+        assertEquals("Engineering", capturedUser.course)
+        assertEquals("2", capturedUser.year)
     }
 }

@@ -139,4 +139,47 @@ class RegisterViewModelTest {
         val state = viewModel.registerState.value
         assertEquals("Email already exists", (state as RegisterViewModel.RegisterState.Error).message)
     }
+
+    @Test
+    fun `register sets Error when uid is null after auth success`() {
+        val authTask = mockk<Task<AuthResult>>()
+        val authResult = mockk<AuthResult>()
+
+        every { auth.createUserWithEmailAndPassword(any(), any()) } returns authTask
+        every { authResult.user } returns null  // user is null → uid will be null
+
+        val authSuccessCaptor = slot<OnSuccessListener<AuthResult>>()
+        every { authTask.addOnSuccessListener(capture(authSuccessCaptor)) } returns authTask
+        every { authTask.addOnFailureListener(any()) } returns authTask
+
+        viewModel.register("test@test.com", "pass", "Name", "user", "CS", "1")
+        authSuccessCaptor.captured.onSuccess(authResult)
+
+        val state = viewModel.registerState.value
+        assertTrue(state is RegisterViewModel.RegisterState.Error)
+        assertEquals("Failed to retrieve user ID.", (state as RegisterViewModel.RegisterState.Error).message)
+    }
+
+    @Test
+    fun `register auth failure with null exception message uses fallback`() {
+        val authTask = mockk<Task<AuthResult>>()
+        every { auth.createUserWithEmailAndPassword(any(), any()) } returns authTask
+
+        val authFailureCaptor = slot<OnFailureListener>()
+        every { authTask.addOnSuccessListener(any()) } returns authTask
+        every { authTask.addOnFailureListener(capture(authFailureCaptor)) } returns authTask
+
+        viewModel.register("a@b.com", "pw", "N", "U", "C", "Y")
+        // Exception with null message hits the ?: "Registration failed. Please try again." branch
+        authFailureCaptor.captured.onFailure(Exception(null as String?))
+
+        val state = viewModel.registerState.value
+        assertTrue(state is RegisterViewModel.RegisterState.Error)
+        assertEquals("Registration failed. Please try again.", (state as RegisterViewModel.RegisterState.Error).message)
+    }
+
+    @Test
+    fun `initial registerState is Idle`() {
+        assertEquals(RegisterViewModel.RegisterState.Idle, viewModel.registerState.value)
+    }
 }
