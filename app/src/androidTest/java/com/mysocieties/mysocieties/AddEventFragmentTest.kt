@@ -18,18 +18,16 @@ import java.util.concurrent.TimeUnit
  * Espresso UI tests for AddEventFragment.
  *
  * Uses launchFragmentInContainer to launch AddEventFragment directly,
- * so we don't need to navigate through MainActivity's bottom nav.
+ * bypassing MainActivity and the nav graph entirely.
  *
- * Firebase sign-in is still required because AddEventViewModel calls
- * loadCommitteeSocieties() which reads from Firebase Database.
+ * Firebase sign-in is still performed so AddEventViewModel's
+ * loadCommitteeSocieties() can read from the database without crashing.
  *
- * !! IMPORTANT: Before running these tests you must create a test account:
- *    Firebase Console -> Authentication -> Add User
- *    Email: testuser@mysocieties.com  Password: TestPass123!
- *    (or update TEST_EMAIL / TEST_PASSWORD below)
- *
- * Also add this dependency to app/build.gradle.kts if not already present:
- *    debugImplementation("androidx.fragment:fragment-testing:1.8.5")
+ * !! IMPORTANT: Before running, create a test account in Firebase Console:
+ *    Authentication -> Add User
+ *    Email: testuser@mysocieties.com
+ *    Password: TestPass123!
+ *    (or update TEST_EMAIL / TEST_PASSWORD below to match your own)
  *
  * Tests:
  *  1. emptyEventName_showsEventNameError
@@ -57,13 +55,15 @@ class AddEventFragmentTest {
 
     @Test
     fun emptyEventName_showsEventNameError() {
-        // Launch AddEventFragment directly - no need to navigate through MainActivity
-        launchFragmentInContainer<AddEventFragment>(themeResId = R.style.Theme_MySocieties)
+        // Launch AddEventFragment directly in an isolated container
+        launchFragmentInContainer<AddEventFragment>(
+            themeResId = R.style.Theme_MySocieties
+        )
 
         // Tap Add Event with all fields empty
         onView(withId(R.id.addButton)).perform(click())
 
-        // Event name field should show inline error
+        // Event name field should show the inline error
         onView(withId(R.id.editTextEventName))
             .check(matches(hasErrorText("Event name is required")))
     }
@@ -71,16 +71,18 @@ class AddEventFragmentTest {
     @Test
     fun emptyLocation_showsLocationError() {
         // Launch AddEventFragment directly
-        launchFragmentInContainer<AddEventFragment>(themeResId = R.style.Theme_MySocieties)
+        launchFragmentInContainer<AddEventFragment>(
+            themeResId = R.style.Theme_MySocieties
+        )
 
-        // Fill in event name only
+        // Fill in event name only, leave location blank
         onView(withId(R.id.editTextEventName))
             .perform(typeText("Tech Talk"), closeSoftKeyboard())
 
-        // Tap Add Event with location still empty
+        // Tap Add Event
         onView(withId(R.id.addButton)).perform(click())
 
-        // Location field should show inline error
+        // Location field should show the inline error
         onView(withId(R.id.editTextLocation))
             .check(matches(hasErrorText("Location is required")))
     }

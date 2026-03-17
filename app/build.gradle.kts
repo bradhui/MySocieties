@@ -73,10 +73,11 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
-    // Required for launchFragmentInContainer in AddEventFragmentTest
-    debugImplementation("androidx.fragment:fragment-testing:1.8.5")
+    // fragment-testing: needed for launchFragmentInContainer
+    androidTestImplementation("androidx.fragment:fragment-testing:1.8.5")
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+    debugImplementation("androidx.fragment:fragment-testing-manifest:1.8.5")
 
     // Unit tests
     testImplementation(libs.mockito.core)
