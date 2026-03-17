@@ -1,15 +1,14 @@
 package com.mysocieties.mysocieties
 
+import androidx.fragment.app.testing.launchFragmentInContainer
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.*
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.*
-import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import com.google.firebase.auth.FirebaseAuth
 import org.junit.Before
-import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.concurrent.CountDownLatch
@@ -18,13 +17,19 @@ import java.util.concurrent.TimeUnit
 /**
  * Espresso UI tests for AddEventFragment.
  *
- * AddEventFragment is inside MainActivity, which requires a logged-in user.
- * These tests sign in with a dedicated Firebase test account before running.
+ * Uses launchFragmentInContainer to launch AddEventFragment directly,
+ * so we don't need to navigate through MainActivity's bottom nav.
  *
- * !! IMPORTANT: Before running these tests you must:
- *    1. Go to Firebase Console -> Authentication -> Add User
- *    2. Create the account: testuser@mysocieties.com / TestPass123!
- *       (or update TEST_EMAIL and TEST_PASSWORD below to match your own test account)
+ * Firebase sign-in is still required because AddEventViewModel calls
+ * loadCommitteeSocieties() which reads from Firebase Database.
+ *
+ * !! IMPORTANT: Before running these tests you must create a test account:
+ *    Firebase Console -> Authentication -> Add User
+ *    Email: testuser@mysocieties.com  Password: TestPass123!
+ *    (or update TEST_EMAIL / TEST_PASSWORD below)
+ *
+ * Also add this dependency to app/build.gradle.kts if not already present:
+ *    debugImplementation("androidx.fragment:fragment-testing:1.8.5")
  *
  * Tests:
  *  1. emptyEventName_showsEventNameError
@@ -40,12 +45,9 @@ class AddEventFragmentTest {
         const val TEST_PASSWORD = "TestPass123!"
     }
 
-    @get:Rule
-    val activityRule = ActivityScenarioRule(MainActivity::class.java)
-
     @Before
     fun signInWithTestAccount() {
-        // Use a CountDownLatch to block until Firebase sign-in completes
+        // Block until Firebase sign-in completes before the fragment launches
         val latch = CountDownLatch(1)
         FirebaseAuth.getInstance()
             .signInWithEmailAndPassword(TEST_EMAIL, TEST_PASSWORD)
@@ -55,10 +57,12 @@ class AddEventFragmentTest {
 
     @Test
     fun emptyEventName_showsEventNameError() {
-        // Navigate to Add Event via bottom nav
-        onView(withId(R.id.navigation_add_event)).perform(click())
+        // Launch AddEventFragment directly - no need to navigate through MainActivity
+        launchFragmentInContainer<AddEventFragment>(themeResId = R.style.Theme_MySocieties)
+
         // Tap Add Event with all fields empty
         onView(withId(R.id.addButton)).perform(click())
+
         // Event name field should show inline error
         onView(withId(R.id.editTextEventName))
             .check(matches(hasErrorText("Event name is required")))
@@ -66,13 +70,16 @@ class AddEventFragmentTest {
 
     @Test
     fun emptyLocation_showsLocationError() {
-        // Navigate to Add Event via bottom nav
-        onView(withId(R.id.navigation_add_event)).perform(click())
+        // Launch AddEventFragment directly
+        launchFragmentInContainer<AddEventFragment>(themeResId = R.style.Theme_MySocieties)
+
         // Fill in event name only
         onView(withId(R.id.editTextEventName))
             .perform(typeText("Tech Talk"), closeSoftKeyboard())
+
         // Tap Add Event with location still empty
         onView(withId(R.id.addButton)).perform(click())
+
         // Location field should show inline error
         onView(withId(R.id.editTextLocation))
             .check(matches(hasErrorText("Location is required")))
