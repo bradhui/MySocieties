@@ -18,9 +18,6 @@ import java.util.concurrent.TimeUnit
  * Espresso UI tests for AddEventFragment.
  *
  * Firebase sign-in is performed first so the fragment can load without crashing.
- * Before running, create a test account in Firebase Console:
- *   Email:    testuser@mysocieties.com
- *   Password: TestPass123!
  *
  * Tests:
  *  1. addEventScreen_allFieldsVisible    – checks event name, location, and add button are shown
@@ -32,8 +29,8 @@ import java.util.concurrent.TimeUnit
 class AddEventFragmentTest {
 
     companion object {
-        const val TEST_EMAIL = "testuser@mysocieties.com"
-        const val TEST_PASSWORD = "TestPass123!"
+        const val TEST_EMAIL = "test@example.com"
+        const val TEST_PASSWORD = "hello1"
     }
 
     @Before
