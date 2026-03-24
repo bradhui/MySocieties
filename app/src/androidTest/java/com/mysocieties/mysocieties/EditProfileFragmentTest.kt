@@ -20,22 +20,22 @@ class EditProfileFragmentTest {
 
     private fun navigateToEditProfile() {
         onView(withId(R.id.myProfileFragment)).perform(click())
-        onView(withId(R.id.buttonEditProfile)).perform(click())
+        onView(withId(R.id.editProfile)).perform(click())
     }
 
     @Test
     fun editProfile_fieldsPrePopulated() {
         navigateToEditProfile()
-        onView(withId(R.id.editTextName)).check(matches(isDisplayed()))
-        onView(withId(R.id.editTextCourse)).check(matches(isDisplayed()))
-        onView(withId(R.id.editTextYear)).check(matches(isDisplayed()))
+        onView(withId(R.id.editFullName)).check(matches(isDisplayed()))
+        onView(withId(R.id.editCourse)).check(matches(isDisplayed()))
+        onView(withId(R.id.editYear)).check(matches(isDisplayed()))
     }
 
     @Test
     fun editProfile_saveChanges_updatesProfile() {
         navigateToEditProfile()
-        onView(withId(R.id.editTextName)).perform(clearText(), typeText("Updated Name"), closeSoftKeyboard())
-        onView(withId(R.id.buttonSaveProfile)).perform(click())
-        onView(withId(R.id.buttonSaveProfile)).check(matches(isDisplayed()))
+        onView(withId(R.id.editFullName)).perform(clearText(), typeText("Updated Name"), closeSoftKeyboard())
+        onView(withId(R.id.saveButton)).perform(click())
+        onView(withId(R.id.saveButton)).check(matches(isDisplayed()))
     }
 }

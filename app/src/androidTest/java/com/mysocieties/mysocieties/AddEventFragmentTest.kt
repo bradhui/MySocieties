@@ -20,7 +20,7 @@ class AddEventFragmentTest {
 
     private fun navigateToAddEvent() {
         onView(withId(R.id.myEventsFragment)).perform(click())
-        onView(withId(R.id.addEventButton)).perform(click())
+        onView(withId(R.id.createEvent)).perform(click())
     }
 
     @Test

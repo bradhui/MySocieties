@@ -1,7 +1,7 @@
 package com.mysocieties.mysocieties
 
 import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.action.ViewActions.*
+import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.*
 import androidx.test.ext.junit.rules.ActivityScenarioRule
@@ -20,7 +20,7 @@ class SettingsFragmentTest {
 
     private fun navigateToSettings() {
         onView(withId(R.id.myProfileFragment)).perform(click())
-        onView(withId(R.id.buttonSettings)).perform(click())
+        onView(withId(R.id.settingsButton)).perform(click())
     }
 
     @Test
@@ -34,6 +34,6 @@ class SettingsFragmentTest {
     fun settings_logout_navigatesToLogin() {
         navigateToSettings()
         onView(withId(R.id.backButton3)).perform(click())
-        onView(withId(R.id.buttonEditProfile)).check(matches(isDisplayed()))
+        onView(withId(R.id.editProfile)).check(matches(isDisplayed()))
     }
 }

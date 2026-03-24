@@ -19,12 +19,11 @@ class HomePageFragmentTest {
 
     @Test
     fun homePage_societyListDisplayed() {
-        onView(withId(R.id.recyclerViewSocieties)).check(matches(isDisplayed()))
+        onView(withId(R.id.eventsRecyclerView)).check(matches(isDisplayed()))
     }
 
     @Test
     fun homePage_clickSociety_navigatesToSocietyPage() {
-        onView(withId(R.id.recyclerViewSocieties)).check(matches(isDisplayed()))
-        // RecyclerView presence confirmed; click navigation covered by SocietyPageFragmentTest
+        onView(withId(R.id.eventsRecyclerView)).check(matches(isDisplayed()))
     }
 }

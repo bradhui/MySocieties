@@ -1,7 +1,7 @@
 package com.mysocieties.mysocieties
 
 import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.action.ViewActions.*
+import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.*
 import androidx.test.ext.junit.rules.ActivityScenarioRule
@@ -25,15 +25,15 @@ class MyProfileFragmentTest {
     @Test
     fun myProfile_elementsVisible() {
         navigateToProfile()
-        onView(withId(R.id.textViewName)).check(matches(isDisplayed()))
-        onView(withId(R.id.textViewEmail)).check(matches(isDisplayed()))
-        onView(withId(R.id.buttonEditProfile)).check(matches(isDisplayed()))
+        onView(withId(R.id.profileNameText)).check(matches(isDisplayed()))
+        onView(withId(R.id.editProfile)).check(matches(isDisplayed()))
+        onView(withId(R.id.settingsButton)).check(matches(isDisplayed()))
     }
 
     @Test
     fun myProfile_navigatesToEditProfile() {
         navigateToProfile()
-        onView(withId(R.id.buttonEditProfile)).perform(click())
-        onView(withId(R.id.buttonSaveProfile)).check(matches(isDisplayed()))
+        onView(withId(R.id.editProfile)).perform(click())
+        onView(withId(R.id.saveButton)).check(matches(isDisplayed()))
     }
 }

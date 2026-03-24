@@ -1,6 +1,7 @@
 package com.mysocieties.mysocieties
 
 import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.*
 import androidx.test.ext.junit.rules.ActivityScenarioRule
@@ -18,18 +19,18 @@ class MyEventsFragmentTest {
     val activityRule = ActivityScenarioRule(MainActivity::class.java)
 
     private fun navigateToMyEvents() {
-        onView(withId(R.id.myEventsFragment)).perform(androidx.test.espresso.action.ViewActions.click())
+        onView(withId(R.id.myEventsFragment)).perform(click())
     }
 
     @Test
     fun myEvents_listVisible() {
         navigateToMyEvents()
-        onView(withId(R.id.recyclerViewMyEvents)).check(matches(isDisplayed()))
+        onView(withId(R.id.eventsRecycler)).check(matches(isDisplayed()))
     }
 
     @Test
     fun myEvents_clickEvent_showsDetails() {
         navigateToMyEvents()
-        onView(withId(R.id.recyclerViewMyEvents)).check(matches(isDisplayed()))
+        onView(withId(R.id.eventsRecycler)).check(matches(isDisplayed()))
     }
 }
