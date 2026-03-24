@@ -63,12 +63,10 @@ class RegisterFragment : Fragment() {
 
                     val currentUser = FirebaseAuth.getInstance().currentUser
                     if (currentUser != null) {
-                        // Store userId and userName in SessionManager
                         SessionManager.userId = currentUser.uid
-                        SessionManager.userName = nameEditText.text.toString().trim() // The name entered during registration
+                        SessionManager.userName = nameEditText.text.toString().trim()
                     }
 
-                    // Launch MainActivity and close AuthActivity entirely
                     val intent = Intent(requireContext(), MainActivity::class.java)
                     intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                     startActivity(intent)
@@ -94,13 +92,34 @@ class RegisterFragment : Fragment() {
             val password = passwordEditText.text.toString().trim()
             val confirmPassword = confirmPasswordEditText.text.toString().trim()
 
-            if (name.isEmpty()) { nameEditText.error = "Name is required"; return@setOnClickListener }
-            if (email.isEmpty()) { emailEditText.error = "Email is required"; return@setOnClickListener }
-            if (username.isEmpty()) { usernameEditText.error = "Username is required"; return@setOnClickListener }
-            if (course.isEmpty()) { courseEditText.error = "Course is required"; return@setOnClickListener }
-            if (year.isEmpty()) { yearEditText.error = "Year is required"; return@setOnClickListener }
-            if (password.isEmpty()) { passwordEditText.error = "Password is required"; return@setOnClickListener }
-            if (password != confirmPassword) { confirmPasswordEditText.error = "Passwords do not match"; return@setOnClickListener }
+            if (name.isEmpty()) {
+                nameEditText.error = "Name is required"
+                return@setOnClickListener
+            }
+            if (email.isEmpty()) {
+                emailEditText.error = "Email is required"
+                return@setOnClickListener
+            }
+            if (username.isEmpty()) {
+                usernameEditText.error = "Username is required"
+                return@setOnClickListener
+            }
+            if (course.isEmpty()) {
+                courseEditText.error = "Course is required"
+                return@setOnClickListener
+            }
+            if (year.isEmpty()) {
+                yearEditText.error = "Year is required"
+                return@setOnClickListener
+            }
+            if (password.length < 6) {
+                passwordEditText.error = "Password must be at least 6 characters"
+                return@setOnClickListener
+            }
+            if (password != confirmPassword) {
+                confirmPasswordEditText.error = "Passwords do not match"
+                return@setOnClickListener
+            }
 
             viewModel.register(email, password, name, username, course, year)
         }
