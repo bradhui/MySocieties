@@ -2,7 +2,6 @@ package com.mysocieties.mysocieties
 
 import android.content.Intent
 import android.os.Bundle
-import android.util.Patterns
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -55,8 +54,10 @@ class LoginFragment : Fragment() {
 
                     val currentUser = FirebaseAuth.getInstance().currentUser
                     if (currentUser != null) {
+                        // Set UID
                         SessionManager.userId = currentUser.uid
 
+                        // Fetch name from Firebase DB
                         FirebaseDatabase.getInstance()
                             .getReference("students")
                             .child(currentUser.uid)
@@ -65,6 +66,7 @@ class LoginFragment : Fragment() {
                                 SessionManager.userName =
                                     snapshot.child("name").getValue(String::class.java) ?: "Unknown"
 
+                                // Now launch MainActivity after we have UID + name
                                 val intent = Intent(requireContext(), MainActivity::class.java)
                                 intent.flags =
                                     Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
@@ -94,20 +96,8 @@ class LoginFragment : Fragment() {
         loginButton.setOnClickListener {
             val email = emailEditText.text.toString().trim()
             val password = passwordEditText.text.toString().trim()
-
-            if (email.isEmpty()) {
-                emailEditText.error = "Email is required"
-                return@setOnClickListener
-            }
-            if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-                emailEditText.error = "Enter a valid email"
-                return@setOnClickListener
-            }
-            if (password.isEmpty()) {
-                passwordEditText.error = "Password is required"
-                return@setOnClickListener
-            }
-
+            if (email.isEmpty()) { emailEditText.error = "Email is required"; return@setOnClickListener }
+            if (password.isEmpty()) { passwordEditText.error = "Password is required"; return@setOnClickListener }
             viewModel.signIn(email, password)
         }
 
