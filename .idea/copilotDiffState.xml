@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CopilotDiffPersistence">
+    <option name="pendingDiffs">
+      <map>
+        <entry key="$PROJECT_DIR$/README.md">
+          <value>
+            <PendingDiffInfo>
+              <option name="filePath" value="$PROJECT_DIR$/README.md" />
+              <option name="originalContent" value="# MySocieties&#10;Software Engineering Coursework&#10;&#10;## Testing&#10;&#10;This project includes Espresso UI tests for Android.&#10;&#10;### Running Tests&#10;&#10;To run the instrumentation tests on a connected device or emulator:&#10;&#10;```bash&#10;./gradlew connectedAndroidTest&#10;```&#10;&#10;### Test Structure&#10;&#10;- **AuthActivityTest**: Tests the authentication flow, including login and register fragments.&#10;- **MainActivityTest**: Tests the main app navigation between different fragments via bottom navigation.&#10;&#10;### Dependencies&#10;&#10;The following dependencies have been added for testing:&#10;&#10;- Espresso Core&#10;- Espresso Contrib (for RecyclerView actions)&#10;- Fragment Testing (for testing fragments)&#10;&#10;These are included in `app/build.gradle.kts` under `androidTestImplementation`.&#10;" />
+              <option name="updatedContent" value="# MySocieties&#10;Software Engineering Coursework&#10;&#10;## Testing&#10;&#10;This project includes Espresso UI tests for Android.&#10;&#10;### Running Tests&#10;&#10;To run the instrumentation tests on a connected device or emulator:&#10;&#10;```bash&#10;./gradlew connectedAndroidTest&#10;```&#10;&#10;To run unit tests (no device required):&#10;&#10;```bash&#10;./gradlew test&#10;```&#10;&#10;### Running the App&#10;&#10;To build and install the app on a connected device/emulator:&#10;&#10;```bash&#10;./gradlew installDebug&#10;```&#10;&#10;Then launch the app from the device/emulator by tapping the MySocieties icon.&#10;&#10;### Test Structure&#10;&#10;- **AuthActivityTest**: Tests the authentication flow, including login and register fragments.&#10;- **MainActivityTest**: Tests the main app navigation between different fragments via bottom navigation.&#10;&#10;### Dependencies&#10;&#10;The following dependencies have been added for testing:&#10;&#10;- Espresso Core&#10;- Espresso Contrib (for RecyclerView actions)&#10;- Fragment Testing (for testing fragments)&#10;&#10;These are included in `app/build.gradle.kts` under `androidTestImplementation`." />
+            </PendingDiffInfo>
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+</project>
