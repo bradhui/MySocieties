@@ -113,42 +113,36 @@ class AddEventFragment : Fragment() {
             val time = editTextTime.text.toString().trim()
             val description = editTextDescription.text.toString().trim()
 
-            val validation = viewModel.validateInput(
-                eventName, location, date, time, selectedSocietyId
-            )
-
-            when (validation) {
-                AddEventViewModel.ValidationResult.EventNameRequired -> {
-                    editTextEventName.error = "Event name is required"
-                    editTextEventName.requestFocus()
-                    return@setOnClickListener
-                }
-                AddEventViewModel.ValidationResult.LocationRequired -> {
-                    editTextLocation.error = "Location is required"
-                    editTextLocation.requestFocus()
-                    return@setOnClickListener
-                }
-                AddEventViewModel.ValidationResult.SocietyRequired -> {
-                    Toast.makeText(requireContext(), "Please select a society", Toast.LENGTH_SHORT).show()
-                    return@setOnClickListener
-                }
-                AddEventViewModel.ValidationResult.DateRequired -> {
-                    editTextDate.error = "Date is required"
-                    editTextDate.requestFocus()
-                    return@setOnClickListener
-                }
-                AddEventViewModel.ValidationResult.TimeRequired -> {
-                    editTextTime.error = "Time is required"
-                    editTextTime.requestFocus()
-                    return@setOnClickListener
-                }
-                AddEventViewModel.ValidationResult.Valid -> {
-                    viewModel.addEvent(
-                        eventName, location, selectedSocietyId, selectedSocietyName,
-                        date, time, description
-                    )
-                }
+            // Validate fields in UI order so tests get the right error on the right field
+            if (eventName.isEmpty()) {
+                editTextEventName.error = "Event name is required"
+                editTextEventName.requestFocus()
+                return@setOnClickListener
             }
+            if (location.isEmpty()) {
+                editTextLocation.error = "Location is required"
+                editTextLocation.requestFocus()
+                return@setOnClickListener
+            }
+            if (date.isEmpty()) {
+                editTextDate.error = "Date is required"
+                editTextDate.requestFocus()
+                return@setOnClickListener
+            }
+            if (time.isEmpty()) {
+                editTextTime.error = "Time is required"
+                editTextTime.requestFocus()
+                return@setOnClickListener
+            }
+            if (selectedSocietyId.isEmpty()) {
+                Toast.makeText(requireContext(), "Please select a society", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            viewModel.addEvent(
+                eventName, location, selectedSocietyId, selectedSocietyName,
+                date, time, description
+            )
         }
     }
 
