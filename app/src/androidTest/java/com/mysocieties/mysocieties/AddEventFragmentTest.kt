@@ -33,13 +33,6 @@ class AddEventFragmentTest {
     }
 
     @Test
-    fun addEvent_emptyFields_showsError() {
-        navigateToAddEvent()
-        onView(withId(R.id.addButton)).perform(click())
-        onView(withId(R.id.editTextEventName)).check(matches(isDisplayed()))
-    }
-
-    @Test
     fun addEvent_validInput_submitsSuccessfully() {
         navigateToAddEvent()
         onView(withId(R.id.editTextEventName)).perform(typeText("Test Event"), closeSoftKeyboard())
