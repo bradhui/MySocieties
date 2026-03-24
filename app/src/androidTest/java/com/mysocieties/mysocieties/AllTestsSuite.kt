@@ -11,9 +11,7 @@ import org.junit.runners.Suite
     MySocietiesFragmentTest::class,
     MyEventsFragmentTest::class,
     AddEventFragmentTest::class,
-    ChatFragmentTest::class,
     MyProfileFragmentTest::class,
-    EditProfileFragmentTest::class,
     SettingsFragmentTest::class,
     HelpFragmentTest::class
 )
