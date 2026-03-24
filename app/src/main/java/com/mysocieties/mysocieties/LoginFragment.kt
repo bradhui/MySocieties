@@ -55,8 +55,10 @@ class LoginFragment : Fragment() {
 
                     val currentUser = FirebaseAuth.getInstance().currentUser
                     if (currentUser != null) {
+                        // Set UID
                         SessionManager.userId = currentUser.uid
 
+                        // Fetch name from Firebase DB
                         FirebaseDatabase.getInstance()
                             .getReference("students")
                             .child(currentUser.uid)
@@ -65,6 +67,7 @@ class LoginFragment : Fragment() {
                                 SessionManager.userName =
                                     snapshot.child("name").getValue(String::class.java) ?: "Unknown"
 
+                                // Now launch MainActivity after we have UID + name
                                 val intent = Intent(requireContext(), MainActivity::class.java)
                                 intent.flags =
                                     Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK

@@ -63,10 +63,12 @@ class RegisterFragment : Fragment() {
 
                     val currentUser = FirebaseAuth.getInstance().currentUser
                     if (currentUser != null) {
+                        // Store userId and userName in SessionManager
                         SessionManager.userId = currentUser.uid
                         SessionManager.userName = nameEditText.text.toString().trim()
                     }
 
+                    // Launch MainActivity and close AuthActivity entirely
                     val intent = Intent(requireContext(), MainActivity::class.java)
                     intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                     startActivity(intent)
