@@ -12,6 +12,7 @@ import org.junit.runners.Suite
  */
 @RunWith(Suite::class)
 @Suite.SuiteClasses(
-    LoginFragmentTest::class
+    LoginFragmentTest::class,
+            RegisterFragmentTest::class
 )
 class AllTestsSuite

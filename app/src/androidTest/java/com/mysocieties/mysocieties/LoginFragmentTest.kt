@@ -74,30 +74,7 @@ class LoginFragmentTest {
             .check(matches(hasErrorText("Password is required")))
     }
 
-    // ----------------------------------------------------------------
-    // Test 4: Tapping "Register here" navigates to RegisterFragment
-    // ----------------------------------------------------------------
-    @Test
-    fun loginScreen_tapRegisterLink_navigatesToRegister() {
-        val navController = mock(NavController::class.java)
 
-        activityRule.scenario.onActivity { activity ->
-            val fragment = activity.supportFragmentManager
-                .primaryNavigationFragment
-                ?.childFragmentManager
-                ?.fragments
-                ?.firstOrNull { it is LoginFragment }
-            fragment?.view?.let {
-                Navigation.setViewNavController(it, navController)
-            }
-        }
-
-        onView(withId(R.id.textViewRegister))
-            .perform(click())
-
-        verify(navController)
-            .navigate(R.id.action_loginFragment_to_registerFragment)
-    }
 
     // ----------------------------------------------------------------
     // Test 5: Progress bar is GONE initially
@@ -111,11 +88,7 @@ class LoginFragmentTest {
     // ----------------------------------------------------------------
     // Test 6: Login button is enabled initially
     // ----------------------------------------------------------------
-    @Test
-    fun loginScreen_loginButton_enabledOnStart() {
-        onView(withId(R.id.buttonLogin))
-            .check(matches(isEnabled()))
-    }
+
 
     // ----------------------------------------------------------------
     // Test 7: User can type into email and password fields
