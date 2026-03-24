@@ -14,10 +14,10 @@ import org.junit.runner.RunWith
  * Espresso UI tests for RegisterFragment.
  *
  * Tests:
- *  1. registerScreen_allFieldsVisible        – checks all input fields and the register button are shown
- *  2. emptyName_showsNameError               – tapping Register with an empty name shows an error
- *  3. passwordMismatch_showsConfirmError     – mismatched passwords show an error on the confirm field
- *  4. shortPassword_showsLengthError         – a password under 6 chars shows a length error
+ *  1. registerScreen_allFieldsVisible       - checks all input fields and the register button are shown
+ *  2. emptyName_showsNameError              - tapping Register with an empty name shows an error
+ *  3. passwordMismatch_showsConfirmError    - mismatched passwords show an error on the confirm field
+ *  4. shortPassword_showsLengthError        - a password under 6 chars shows a length error
  */
 @RunWith(AndroidJUnit4::class)
 @LargeTest
@@ -27,20 +27,20 @@ class RegisterFragmentTest {
     fun registerScreen_allFieldsVisible() {
         launchFragmentInContainer<RegisterFragment>(themeResId = R.style.Theme_MySocieties)
 
-        onView(withId(R.id.nameEditText)).check(matches(isDisplayed()))
-        onView(withId(R.id.emailEditText)).check(matches(isDisplayed()))
-        onView(withId(R.id.passwordEditText)).check(matches(isDisplayed()))
-        onView(withId(R.id.confirmPasswordEditText)).check(matches(isDisplayed()))
-        onView(withId(R.id.registerButton)).check(matches(isDisplayed()))
+        onView(withId(R.id.editTextName)).check(matches(isDisplayed()))
+        onView(withId(R.id.editTextEmail)).check(matches(isDisplayed()))
+        onView(withId(R.id.editTextPassword)).check(matches(isDisplayed()))
+        onView(withId(R.id.editTextConfirmPassword)).check(matches(isDisplayed()))
+        onView(withId(R.id.buttonRegister)).check(matches(isDisplayed()))
     }
 
     @Test
     fun emptyName_showsNameError() {
         launchFragmentInContainer<RegisterFragment>(themeResId = R.style.Theme_MySocieties)
 
-        onView(withId(R.id.registerButton)).perform(click())
+        onView(withId(R.id.buttonRegister)).perform(click())
 
-        onView(withId(R.id.nameEditText))
+        onView(withId(R.id.editTextName))
             .check(matches(hasErrorText("Name is required")))
     }
 
@@ -48,18 +48,18 @@ class RegisterFragmentTest {
     fun passwordMismatch_showsConfirmError() {
         launchFragmentInContainer<RegisterFragment>(themeResId = R.style.Theme_MySocieties)
 
-        onView(withId(R.id.nameEditText))
+        onView(withId(R.id.editTextName))
             .perform(typeText("Brad"), closeSoftKeyboard())
-        onView(withId(R.id.emailEditText))
+        onView(withId(R.id.editTextEmail))
             .perform(typeText("brad@test.com"), closeSoftKeyboard())
-        onView(withId(R.id.passwordEditText))
+        onView(withId(R.id.editTextPassword))
             .perform(typeText("password123"), closeSoftKeyboard())
-        onView(withId(R.id.confirmPasswordEditText))
+        onView(withId(R.id.editTextConfirmPassword))
             .perform(typeText("differentpassword"), closeSoftKeyboard())
 
-        onView(withId(R.id.registerButton)).perform(click())
+        onView(withId(R.id.buttonRegister)).perform(click())
 
-        onView(withId(R.id.confirmPasswordEditText))
+        onView(withId(R.id.editTextConfirmPassword))
             .check(matches(hasErrorText("Passwords do not match")))
     }
 
@@ -67,16 +67,16 @@ class RegisterFragmentTest {
     fun shortPassword_showsLengthError() {
         launchFragmentInContainer<RegisterFragment>(themeResId = R.style.Theme_MySocieties)
 
-        onView(withId(R.id.nameEditText))
+        onView(withId(R.id.editTextName))
             .perform(typeText("Brad"), closeSoftKeyboard())
-        onView(withId(R.id.emailEditText))
+        onView(withId(R.id.editTextEmail))
             .perform(typeText("brad@test.com"), closeSoftKeyboard())
-        onView(withId(R.id.passwordEditText))
+        onView(withId(R.id.editTextPassword))
             .perform(typeText("abc"), closeSoftKeyboard())
 
-        onView(withId(R.id.registerButton)).perform(click())
+        onView(withId(R.id.buttonRegister)).perform(click())
 
-        onView(withId(R.id.passwordEditText))
+        onView(withId(R.id.editTextPassword))
             .check(matches(hasErrorText("Password must be at least 6 characters")))
     }
 }
