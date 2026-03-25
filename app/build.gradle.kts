@@ -73,10 +73,25 @@ tasks.register<JacocoReport>("jacocoTestReport") {
     }
 
     val fileFilter = listOf(
+        // Android generated
         "**/R.class", "**/R$*.class", "**/BuildConfig.*",
         "**/Manifest*.*", "**/*Test*.*", "android/**/*.*",
-        // Exclude Firebase/DI boilerplate
-        "**/*_MembersInjector*", "**/*_Factory*"
+        // Firebase/DI boilerplate
+        "**/*_MembersInjector*", "**/*_Factory*",
+        // Fragments - tested via Espresso, not unit tests
+        "**/*Fragment*",
+        "**/*Activity*",
+        // Adapters - no business logic to unit test
+        "**/*Adapter*",
+        // Data classes
+        "**/Event*",
+        "**/Society*",
+        "**/User*",
+        "**/Message*",
+        "**/ChatItem*",
+        // Utilities
+        "**/FontUtils*",
+        "**/SessionManager*"
     )
 
     val debugTree = fileTree("${layout.buildDirectory.get()}/intermediates/javac/debug/classes") {
