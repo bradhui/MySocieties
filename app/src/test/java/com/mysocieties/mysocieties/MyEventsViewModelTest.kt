@@ -13,12 +13,9 @@ class MyEventsViewModelTest {
 
     @get:Rule
     val rule = InstantTaskExecutorRule()
-
     private lateinit var viewModel: MyEventsViewModel
-
     @MockK(relaxed = true)
     lateinit var database: DatabaseReference
-
     @MockK
     lateinit var firebaseDatabase: FirebaseDatabase
 

@@ -13,25 +13,24 @@ class MyChatsViewModelTest {
 
     @get:Rule
     val rule = InstantTaskExecutorRule()
-
     private lateinit var viewModel: MyChatsViewModel
-
     @MockK(relaxed = true)
     lateinit var database: DatabaseReference
-
     @MockK(relaxed = true)
     lateinit var firebaseDatabase: FirebaseDatabase
 
     @Before
     fun setup() {
+        // Initialises above variables
         MockKAnnotations.init(this)
+        // Redirects calls to FirebaseDatabase to the mock
         mockkStatic(FirebaseDatabase::class)
         every { FirebaseDatabase.getInstance() } returns firebaseDatabase
         every { firebaseDatabase.reference } returns database
-
+        // Always returns "user_123" when SessionManager.userId is called
         mockkObject(SessionManager)
         every { SessionManager.userId } returns "user_123"
-
+        // Instantiate view model for testing
         viewModel = MyChatsViewModel()
     }
 

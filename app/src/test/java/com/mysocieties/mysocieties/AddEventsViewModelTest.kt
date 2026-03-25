@@ -15,29 +15,24 @@ class AddEventViewModelTest {
 
     @get:Rule
     val rule = InstantTaskExecutorRule()
-
     private lateinit var viewModel: AddEventViewModel
-
     @MockK(relaxed = true)
     lateinit var database: DatabaseReference
-
     @MockK
     lateinit var firebaseDatabase: FirebaseDatabase
 
     @Before
     fun setup() {
+        // Initialises above variables
         MockKAnnotations.init(this)
+        // Redirects calls to FirebaseDatabase to the mock
         mockkStatic(FirebaseDatabase::class)
         every { FirebaseDatabase.getInstance() } returns firebaseDatabase
         every { firebaseDatabase.reference } returns database
-
-        // Mock SessionManager to provide a consistent ID
+        // Always returns "user_123" when SessionManager.userId is called
         mockkObject(SessionManager)
-        every { SessionManager.userId } returns "test_user"
-
-        // Force the database to ALWAYS return itself for any child/parent call
-        every { database.child(any()) } returns database
-
+        every { SessionManager.userId } returns "user_123"
+        // Instantiate view model for testing
         viewModel = AddEventViewModel()
     }
 
@@ -51,33 +46,37 @@ class AddEventViewModelTest {
     @Test
     fun `addEvent success path`() {
         val mockTask = mockk<Task<Void>>(relaxed = true)
-        every { database.push().setValue(any()) } returns mockTask
-
+        every { database.child(any()) } returns database
+        every { database.push() } returns database
+        every { database.setValue(any()) } returns mockTask
+        // Setup the Captor to catch the listener attached to the Task
         val successCaptor = slot<OnSuccessListener<Void>>()
         every { mockTask.addOnSuccessListener(capture(successCaptor)) } returns mockTask
-
+        // Execute the actual function
         viewModel.addEvent("N", "L", "S", "SN", "D", "T", "Des")
-        successCaptor.captured.onSuccess(null)
-
+        // Trigger the captured listener
+        if (successCaptor.isCaptured) {
+            successCaptor.captured.onSuccess(null)
+        } else {
+            fail("The Success Listener was never captured!")
+        }
+        // ASSERT
         assertTrue(viewModel.addSuccess.value == true)
     }
 
     @Test
-    fun `addEvent failure path coverage`() {
+    fun `addEvent failure path`() {
         val mockTask = mockk<Task<Void>>(relaxed = true)
-        // IMPORTANT: Firebase tasks use a fluent API. Every call must return the mockTask.
         every { database.child("events").child(any()).push().setValue(any()) } returns mockTask
         every { mockTask.addOnSuccessListener(any()) } returns mockTask
         every { mockTask.addOnFailureListener(any()) } returns mockTask
-
+        // Setup the Captor to catch the listener attached to the Task
         val failureCaptor = slot<com.google.android.gms.tasks.OnFailureListener>()
-
         viewModel.addEvent("N", "L", "S", "SN", "D", "T", "Des")
-
         // Capture and trigger
         verify { mockTask.addOnFailureListener(capture(failureCaptor)) }
         failureCaptor.captured.onFailure(Exception("Network Timeout"))
-
+        // ASSERT
         assertEquals("Failed to add event: Network Timeout", viewModel.errorMessage.value)
     }
 
@@ -108,8 +107,7 @@ class AddEventViewModelTest {
         every { membershipSnapshot.children } returns listOf(societyNode)
         every { societyNode.key } returns "soc_123"
 
-        // Mock the role check: .child(userId).child("role")
-        // Replace "test_user" with whatever SessionManager.userId returns in setup
+        // Mock the role check
         val userId = SessionManager.userId
         every { societyNode.child(userId).child("role") } returns roleNode
         every { roleNode.getValue(String::class.java) } returns "committee"
@@ -175,19 +173,6 @@ class AddEventViewModelTest {
 
         // Assert that the list is empty and no crash occurred
         assertTrue(viewModel.committeeSocieties.value?.isEmpty() ?: true)
-    }
-
-    @Test
-    fun `loadCommitteeSocieties skips unauthorized roles`() {
-        val snapshot = mockk<DataSnapshot>(relaxed = true)
-        val child = mockk<DataSnapshot>(relaxed = true)
-        val roleNode = mockk<DataSnapshot>(relaxed = true)
-
-        every { snapshot.children } returns listOf(child)
-        every { child.child(any()).child("role") } returns roleNode
-        every { roleNode.getValue(String::class.java) } returns "regular_member" // NOT committee
-
-        // Trigger and verify that the "add to list" logic is skipped
     }
 
     @Test
