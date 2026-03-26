@@ -28,25 +28,30 @@ class ChatFragmentTest {
 
     @Test
     fun chatScreen_elementsVisible() {
-        onView(withId(R.id.recyclerViewMessages)).check(matches(isDisplayed()))
-        onView(withId(R.id.editTextMessage)).check(matches(isDisplayed()))
-        onView(withId(R.id.buttonSendMessage)).check(matches(isDisplayed()))
+        onView(withId(R.id.rvMessages)).check(matches(isDisplayed()))
+        onView(withId(R.id.etMessage)).check(matches(isDisplayed()))
+        onView(withId(R.id.btnSend)).check(matches(isDisplayed()))
+    }
+
+    @Test
+    fun chatScreen_chatNameDisplayed() {
+        onView(withId(R.id.MyChats)).check(matches(withText("Chess Club")))
     }
 
     @Test
     fun chatScreen_messageFieldAcceptsInput() {
-        onView(withId(R.id.editTextMessage)).perform(typeText("Hello!"), closeSoftKeyboard())
-        onView(withId(R.id.editTextMessage)).check(matches(withText("Hello!")))
+        onView(withId(R.id.etMessage)).perform(typeText("Hello!"), closeSoftKeyboard())
+        onView(withId(R.id.etMessage)).check(matches(withText("Hello!")))
     }
 
     @Test
     fun chatScreen_sendButton_isClickable() {
-        onView(withId(R.id.buttonSendMessage)).check(matches(isClickable()))
+        onView(withId(R.id.btnSend)).check(matches(isClickable()))
     }
 
     @Test
     fun chatScreen_emptyMessage_doesNotCrash() {
-        onView(withId(R.id.buttonSendMessage)).perform(click())
-        onView(withId(R.id.editTextMessage)).check(matches(isDisplayed()))
+        onView(withId(R.id.btnSend)).perform(click())
+        onView(withId(R.id.etMessage)).check(matches(isDisplayed()))
     }
 }

@@ -21,11 +21,11 @@ class MyChatsFragmentTest {
 
     @Test
     fun myChatsScreen_recyclerViewVisible() {
-        onView(withId(R.id.recyclerViewChats)).check(matches(isDisplayed()))
+        onView(withId(R.id.myChatsRecyclerView)).check(matches(isDisplayed()))
     }
 
     @Test
     fun myChatsScreen_fragmentLoadsWithoutCrash() {
-        onView(withId(R.id.recyclerViewChats)).check(matches(isDisplayed()))
+        onView(withId(R.id.myChatsRecyclerView)).check(matches(isDisplayed()))
     }
 }

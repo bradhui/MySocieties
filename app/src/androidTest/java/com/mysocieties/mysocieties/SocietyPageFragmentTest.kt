@@ -21,7 +21,6 @@ class SocietyPageFragmentTest {
         val args = Bundle().apply {
             putString("name", "Chess Club")
             putString("description", "A chess society")
-            putString("category", "Sport")
             putInt("members", 10)
             putString("links", "")
             putString("societyId", "abc123")
@@ -32,34 +31,39 @@ class SocietyPageFragmentTest {
 
     @Test
     fun societyPageScreen_elementsVisible() {
-        onView(withId(R.id.textViewSocietyName)).check(matches(isDisplayed()))
-        onView(withId(R.id.textViewSocietyDescription)).check(matches(isDisplayed()))
-        onView(withId(R.id.textViewSocietyCategory)).check(matches(isDisplayed()))
-        onView(withId(R.id.textViewMemberCount)).check(matches(isDisplayed()))
+        onView(withId(R.id.societyName)).check(matches(isDisplayed()))
+        onView(withId(R.id.societyDescription)).check(matches(isDisplayed()))
+        onView(withId(R.id.societyMembers)).check(matches(isDisplayed()))
+        onView(withId(R.id.joinLeaveButton)).check(matches(isDisplayed()))
     }
 
     @Test
     fun societyPageScreen_correctNameDisplayed() {
-        onView(withId(R.id.textViewSocietyName)).check(matches(withText("Chess Club")))
+        onView(withId(R.id.societyName)).check(matches(withText("Chess Club")))
     }
 
     @Test
     fun societyPageScreen_correctDescriptionDisplayed() {
-        onView(withId(R.id.textViewSocietyDescription)).check(matches(withText("A chess society")))
+        onView(withId(R.id.societyDescription)).check(matches(withText("A chess society")))
     }
 
     @Test
-    fun societyPageScreen_correctCategoryDisplayed() {
-        onView(withId(R.id.textViewSocietyCategory)).check(matches(withText("Sport")))
-    }
-
-    @Test
-    fun societyPageScreen_joinButton_isDisplayed() {
-        onView(withId(R.id.buttonJoinLeave)).check(matches(isDisplayed()))
+    fun societyPageScreen_memberCountDisplayed() {
+        onView(withId(R.id.societyMembers)).check(matches(withText("10 members")))
     }
 
     @Test
     fun societyPageScreen_joinButton_isClickable() {
-        onView(withId(R.id.buttonJoinLeave)).check(matches(isClickable()))
+        onView(withId(R.id.joinLeaveButton)).check(matches(isClickable()))
+    }
+
+    @Test
+    fun societyPageScreen_joinButton_showsJoinWhenNotMember() {
+        onView(withId(R.id.joinLeaveButton)).check(matches(withText("Join")))
+    }
+
+    @Test
+    fun societyPageScreen_backButton_isDisplayed() {
+        onView(withId(R.id.backButton)).check(matches(isDisplayed()))
     }
 }

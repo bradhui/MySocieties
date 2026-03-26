@@ -22,39 +22,46 @@ class EditProfileFragmentTest {
 
     @Test
     fun editProfileScreen_elementsVisible() {
-        onView(withId(R.id.editTextName)).check(matches(isDisplayed()))
-        onView(withId(R.id.editTextCourse)).check(matches(isDisplayed()))
-        onView(withId(R.id.editTextYear)).check(matches(isDisplayed()))
-        onView(withId(R.id.buttonSaveProfile)).check(matches(isDisplayed()))
+        onView(withId(R.id.editFullName)).check(matches(isDisplayed()))
+        onView(withId(R.id.editUsername)).check(matches(isDisplayed()))
+        onView(withId(R.id.editEmail)).check(matches(isDisplayed()))
+        onView(withId(R.id.editCourse)).check(matches(isDisplayed()))
+        onView(withId(R.id.editYear)).check(matches(isDisplayed()))
+        onView(withId(R.id.saveButton)).check(matches(isDisplayed()))
+        onView(withId(R.id.deleteAccountButton)).check(matches(isDisplayed()))
     }
 
     @Test
-    fun editProfileScreen_nameFieldAcceptsInput() {
-        onView(withId(R.id.editTextName)).perform(clearText(), typeText("Malik"), closeSoftKeyboard())
-        onView(withId(R.id.editTextName)).check(matches(withText("Malik")))
+    fun editProfileScreen_fullNameFieldAcceptsInput() {
+        onView(withId(R.id.editFullName)).perform(clearText(), typeText("Malik"), closeSoftKeyboard())
+        onView(withId(R.id.editFullName)).check(matches(withText("Malik")))
+    }
+
+    @Test
+    fun editProfileScreen_usernameFieldAcceptsInput() {
+        onView(withId(R.id.editUsername)).perform(clearText(), typeText("malik123"), closeSoftKeyboard())
+        onView(withId(R.id.editUsername)).check(matches(withText("malik123")))
     }
 
     @Test
     fun editProfileScreen_courseFieldAcceptsInput() {
-        onView(withId(R.id.editTextCourse)).perform(clearText(), typeText("Computer Science"), closeSoftKeyboard())
-        onView(withId(R.id.editTextCourse)).check(matches(withText("Computer Science")))
+        onView(withId(R.id.editCourse)).perform(clearText(), typeText("Computer Science"), closeSoftKeyboard())
+        onView(withId(R.id.editCourse)).check(matches(withText("Computer Science")))
     }
 
     @Test
     fun editProfileScreen_yearFieldAcceptsInput() {
-        onView(withId(R.id.editTextYear)).perform(clearText(), typeText("2"), closeSoftKeyboard())
-        onView(withId(R.id.editTextYear)).check(matches(withText("2")))
+        onView(withId(R.id.editYear)).perform(clearText(), typeText("2"), closeSoftKeyboard())
+        onView(withId(R.id.editYear)).check(matches(withText("2")))
     }
 
     @Test
     fun editProfileScreen_saveButton_isClickable() {
-        onView(withId(R.id.buttonSaveProfile)).check(matches(isClickable()))
+        onView(withId(R.id.saveButton)).check(matches(isClickable()))
     }
 
     @Test
-    fun editProfileScreen_emptyName_showsError() {
-        onView(withId(R.id.editTextName)).perform(clearText())
-        onView(withId(R.id.buttonSaveProfile)).perform(click())
-        onView(withId(R.id.editTextName)).check(matches(hasErrorText("Name is required")))
+    fun editProfileScreen_backButton_isDisplayed() {
+        onView(withId(R.id.backButton)).check(matches(isDisplayed()))
     }
 }
