@@ -204,4 +204,3 @@ class EventsAdapter(
 
     override fun getItemCount() = events.size
 }
-
