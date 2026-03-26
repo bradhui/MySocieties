@@ -23,14 +23,14 @@ class AddEventFragmentTest {
     @Test
     fun addEventScreen_elementsVisible() {
         onView(withId(R.id.editTextEventName)).check(matches(isDisplayed()))
-        onView(withId(R.id.editTextEventDescription)).check(matches(isDisplayed()))
-        onView(withId(R.id.editTextEventLocation)).check(matches(isDisplayed()))
-        onView(withId(R.id.buttonAddEvent)).check(matches(isDisplayed()))
+        onView(withId(R.id.editTextDescription)).check(matches(isDisplayed()))
+        onView(withId(R.id.editTextLocation)).check(matches(isDisplayed()))
+        onView(withId(R.id.addButton)).check(matches(isDisplayed()))
     }
 
     @Test
     fun addEventScreen_emptyFields_showsError() {
-        onView(withId(R.id.buttonAddEvent)).perform(click())
+        onView(withId(R.id.addButton)).perform(click())
         onView(withId(R.id.editTextEventName)).check(matches(hasErrorText("Event name is required")))
     }
 
@@ -42,13 +42,23 @@ class AddEventFragmentTest {
 
     @Test
     fun addEventScreen_descriptionFieldAcceptsInput() {
-        onView(withId(R.id.editTextEventDescription)).perform(typeText("A fun chess event"), closeSoftKeyboard())
-        onView(withId(R.id.editTextEventDescription)).check(matches(withText("A fun chess event")))
+        onView(withId(R.id.editTextDescription)).perform(typeText("A fun chess event"), closeSoftKeyboard())
+        onView(withId(R.id.editTextDescription)).check(matches(withText("A fun chess event")))
     }
 
     @Test
     fun addEventScreen_locationFieldAcceptsInput() {
-        onView(withId(R.id.editTextEventLocation)).perform(typeText("Room 1.01"), closeSoftKeyboard())
-        onView(withId(R.id.editTextEventLocation)).check(matches(withText("Room 1.01")))
+        onView(withId(R.id.editTextLocation)).perform(typeText("Room 1.01"), closeSoftKeyboard())
+        onView(withId(R.id.editTextLocation)).check(matches(withText("Room 1.01")))
+    }
+
+    @Test
+    fun addEventScreen_dateFieldIsDisplayed() {
+        onView(withId(R.id.editTextDate)).check(matches(isDisplayed()))
+    }
+
+    @Test
+    fun addEventScreen_timeFieldIsDisplayed() {
+        onView(withId(R.id.editTextTime)).check(matches(isDisplayed()))
     }
 }
