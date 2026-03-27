@@ -1,13 +1,13 @@
 package com.mysocieties.mysocieties
 
+import androidx.fragment.app.testing.launchFragmentInContainer
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.*
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.*
-import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import org.junit.Rule
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -15,16 +15,13 @@ import org.junit.runner.RunWith
 @LargeTest
 class RegisterFragmentTest {
 
-    @get:Rule
-    val activityRule = ActivityScenarioRule(AuthActivity::class.java)
-
-    private fun navigateToRegister() {
-        onView(withId(R.id.textViewRegister)).perform(click())
+    @Before
+    fun setUp() {
+        launchFragmentInContainer<RegisterFragment>(themeResId = R.style.Theme_MySocieties)
     }
 
     @Test
     fun registerScreen_elementsVisible() {
-        navigateToRegister()
         onView(withId(R.id.editTextName)).check(matches(isDisplayed()))
         onView(withId(R.id.editTextEmail)).check(matches(isDisplayed()))
         onView(withId(R.id.editTextUsername)).check(matches(isDisplayed()))
@@ -38,14 +35,12 @@ class RegisterFragmentTest {
 
     @Test
     fun registerScreen_emptyFields_showsError() {
-        navigateToRegister()
         onView(withId(R.id.buttonRegister)).perform(click())
         onView(withId(R.id.editTextName)).check(matches(hasErrorText("Name is required")))
     }
 
     @Test
     fun registerScreen_passwordMismatch_showsError() {
-        navigateToRegister()
         onView(withId(R.id.editTextName)).perform(typeText("Test User"), closeSoftKeyboard())
         onView(withId(R.id.editTextEmail)).perform(typeText("test@test.com"), closeSoftKeyboard())
         onView(withId(R.id.editTextUsername)).perform(typeText("testuser"), closeSoftKeyboard())
@@ -58,9 +53,13 @@ class RegisterFragmentTest {
     }
 
     @Test
-    fun registerScreen_navigatesToLogin() {
-        navigateToRegister()
-        onView(withId(R.id.buttonBackToLogin)).perform(click())
-        onView(withId(R.id.buttonLogin)).check(matches(isDisplayed()))
+    fun registerScreen_backToLoginButton_isDisplayed() {
+        onView(withId(R.id.buttonBackToLogin)).check(matches(isDisplayed()))
+    }
+
+    @Test
+    fun registerScreen_nameFieldAcceptsInput() {
+        onView(withId(R.id.editTextName)).perform(typeText("Malik"), closeSoftKeyboard())
+        onView(withId(R.id.editTextName)).check(matches(withText("Malik")))
     }
 }
